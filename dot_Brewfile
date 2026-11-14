@@ -61,6 +61,8 @@ brew "node"
 # ggml の同期遅れで master (qwen4exp 修正込み b10767+) がビルドできない (2026-09-03)。
 # 安定版 formula が Qwen3.8-Flash-Next を読めるようになったら戻してよい。
 brew "opencode"
+brew "qwen-code"
+brew "caddy"
 brew "pandoc"
 brew "git-delta"
 brew "pi-coding-agent"

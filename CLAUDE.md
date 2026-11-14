@@ -24,7 +24,7 @@
 - `chezmoi apply` は 1Password を呼ばない — identity 値は `.chezmoi.toml.tmpl` の `[data]` に焼いてある
 - `.chezmoi.toml.tmpl` を変更したら `chezmoi init` が必要 (apply では反映されない) — ここでのみ `op` が走る
 - `prompt = false` なので未サインイン時はハングせず即エラー — `op signin` してから再実行する
-- `~/.hermes/.env` だけは apply 時に `op` を1回呼ぶ (引数なしの `chezmoi verify`/`diff`/`apply` も同様)
+- `~/.hermes/.env` と `~/Library/LaunchAgents/local.qwen-serve.plist` だけは apply 時に `op` を呼ぶ (引数なしの `chezmoi verify`/`diff`/`apply` も同様)
 - Brewfile: third-party tap formulas need full path (`brew "k1LoW/tap/mo"`, not `brew "mo"`)
 
 ## Secrets — NEVER commit

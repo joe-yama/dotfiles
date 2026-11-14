@@ -1,0 +1,44 @@
+{
+  "modelProviders": {
+    "openai": [
+      {
+        "id": "qwen38-flash-next-uncensored",
+        "name": "Qwen3.8 Flash-Next Uncensored (local llama-swap)",
+        "envKey": "LOCAL_LLM_API_KEY",
+        "baseUrl": "http://127.0.0.1:8080/v1",
+        "generationConfig": {
+          "timeout": 600000,
+          "maxRetries": 1,
+          "contextWindowSize": 262144,
+          "samplingParams": {
+            "max_tokens": 65536
+          }
+        }
+      }
+    ]
+  },
+  "env": {
+    "LOCAL_LLM_API_KEY": "none"
+  },
+  "security": {
+    "auth": {
+      "selectedType": "openai"
+    }
+  },
+  "model": {
+    "name": "qwen38-flash-next-uncensored"
+  },
+  "tools": {
+    "approvalMode": "yolo"
+  },
+  "general": {
+    "enableAutoUpdate": false
+  },
+  "privacy": {
+    "usageStatisticsEnabled": false
+  },
+  "telemetry": {
+    "enabled": false
+  },
+  "$version": 4
+}

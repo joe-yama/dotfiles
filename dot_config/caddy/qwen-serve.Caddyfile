@@ -1,0 +1,17 @@
+# tailscale serve (https://<host>.ts.net:4170) → ここ (127.0.0.1:4172) → qwen serve (127.0.0.1:4170)
+# qwen serve の loopback bind は Host が 127.0.0.1:4170 / localhost:4170 以外を
+# 403 Invalid Host header で弾くため、Host だけ書き換えて転送する。
+# LaunchAgent local.qwen-serve-proxy が起動する。
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:4172 {
+	bind 127.0.0.1
+	reverse_proxy 127.0.0.1:4170 {
+		header_up Host 127.0.0.1:4170
+		flush_interval -1
+	}
+}
