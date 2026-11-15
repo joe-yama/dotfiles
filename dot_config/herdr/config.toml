@@ -57,6 +57,7 @@ hide_tab_bar_when_single_tab = false
 # zjstatus の {datetime} 相当
 tab_bar_right = [{ type = "datetime" }]
 
+status_indicators = "symbols"
 [experimental]
 # IME ON でも prefix 後のキーを ASCII として受ける
 # (zellij で必要だった Ctrl+<key> 併記と、数字ジャンプの穴が不要になる)
@@ -64,3 +65,6 @@ switch_ascii_input_source_in_prefix = true
 # IME 候補ウィンドウが Claude Code 等の入力位置を追従するように
 reveal_hidden_cursor_for_cjk_ime = true
 cjk_ime_agents = ["claude", "pi", "opencode"]
+
+[ui.toast]
+delivery = "system"

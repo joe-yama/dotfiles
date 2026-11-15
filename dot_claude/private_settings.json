@@ -161,7 +161,9 @@
   },
   "enabledPlugins": {
     "claude-md-management@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true,
+    "cc-plugin-you-should-know@builtin": true,
+    "grafana-mcp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {},
   "language": "japanese",
