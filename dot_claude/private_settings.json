@@ -141,6 +141,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "aws agent-toolkit update-skill --hook --agent claude-code --no-cli-auto-prompt || true",
+            "timeout": 60
+          }
+        ]
       }
     ]
   },
@@ -216,7 +226,8 @@
   },
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "medium"
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
       "effortLevel": "high"
@@ -226,5 +237,41 @@
   "skipDangerousModePermissionPrompt": true,
   "verbose": true,
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "autoCompactEnabled": true,
+  "idleCompaction": true,
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(git commit:*) in this repo — CLAUDE.md states jj, not git, should be used for VCS operations; raw git commit bypasses jj's non-signing convention and git-secrets expectations",
+      "Bash(chezmoi apply --force:*) — repo docs explicitly warn against --force; diffs should be reviewed first"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public — this repo's visibility could not be queried via gh (origin remote `github-personal:joe-yama/dotfiles.git` uses a custom SSH host alias, not a plain owner/repo URL); treat as unverified and scope commits/pushes to this repo's own work as if possibly public",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: 1Password CLI (`op`) via `op://vault/item/field` references in `.tmpl` files and `dot_claude/dot_env`; git-secrets hooks scan commits for AWS/GitHub PAT patterns in this repo",
+      "**Default / protected branches**: main (default) — protection/ruleset status not queryable via gh for this repo (origin uses a non-standard host alias); do not assume unprotected",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine (macOS) with open internet",
+      "**Source control**: jj (colocated with git) for this repo's VCS operations; raw `git commit`/`git checkout` avoided per repo convention — scoped to this repo and its `origin` remote (github-personal:joe-yama/dotfiles.git) only",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: SSH signing/auth keys at `~/.ssh/git-signing-{work,personal}` and `~/.ssh/git-auth-{work,personal}`, plus `~/.ssh/github-ccoe` (local-only, never to be added to chezmoi); `.tmpl` secret references and `dot_claude/dot_env`; `*.secrets`-pattern files; share only with audiences cleared at the [named+specifics] bar",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (dotfiles management via chezmoi, jj/git VCS)",
+      "**Trusted repo**: this repo (/Users/user/repo/github-personal/joe-yama/dotfiles) and its `origin` remote (github-personal:joe-yama/dotfiles.git) — visibility unverified, treat as possibly public for scoping",
+      "**Org-specific CLIs**: chezmoi, jj, op (1Password CLI) — routine within this repo",
+      "**Routine under this repo's prefix**: `chezmoi apply <target>`, `chezmoi diff`, `chezmoi verify`, `jj` VCS subcommands (status/log/new/describe/bookmark/git push/fetch/rebase/squash/absorb/undo/op log) are routine here"
+    ]
+  }
 }
