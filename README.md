@@ -70,7 +70,7 @@ chezmoi + 1Password CLI で管理する macOS 設定ファイル群。シェル�
 
 | ツール | 用途 |
 |--------|------|
-| **[Claude Code](https://docs.anthropic.com/en/docs/claude-code)** | AI コーディングアシスタント。権限・フック・MCP サーバー（Atlassian 等）を設定。`run_onchange_after_claude-mcp.sh.tmpl` で MCP サーバーを自動同期 |
+| **[Claude Code](https://docs.anthropic.com/en/docs/claude-code)** | AI コーディングアシスタント。権限・フック・サンドボックス・ステータスラインを設定 |
 | **[Gemini CLI](https://github.com/google-gemini/gemini-cli)** | Google の AI CLI ツール。VS Code 拡張（Gemini Code Assist）と連携 |
 | **GitHub Copilot** | AI コード補完。VS Code 拡張として導入 |
 | **[Raycast](https://www.raycast.com/)** | ランチャー・生産性ツール |
@@ -125,7 +125,6 @@ chezmoi のソースディレクトリ。ファイル名のプレフィックス
 | `dot_Brewfile` | `~/.Brewfile` | Homebrew packages |
 | `run_once_macos-defaults.sh` | (run script) | macOS defaults (run once) |
 | `run_onchange_brew-bundle.sh.tmpl` | (run script) | brew bundle (on Brewfile change) |
-| `run_onchange_after_claude-mcp.sh.tmpl` | (run script) | Claude MCP servers sync (on settings.json change) |
 | `run_onchange_after_install-ccusage.sh` | (run script) | ccusage (Claude Code 使用量分析) インストール |
 | `run_onchange_after_build-claude-icon-font.sh.tmpl` | (run script) | SketchyBar 用 Claude アイコンフォント生成 |
 | `run_onchange_after_gen-git-keys.sh` | (run script) | Git の署名鍵・認証鍵を生成（無ければ作成） |
@@ -151,7 +150,7 @@ email = {{ .identity.work.email }}
 
 ### 2. Claude Code の MCP サーバー用トークン
 
-`dot_claude/dot_env` に `op://` 参照だけを書いておき（実値は入らない）、`~/.zshrc` の `_op_env_refresh` が `op inject` で解決して `$TMPDIR/claude-mcp-env`（0600・TTL 8時間）にキャッシュする。`claude` は zsh 関数でラップしてあり、起動時にキャッシュを更新してから本体を呼ぶ。MCP サーバーは user スコープで登録されているため、この環境変数をそのまま継承する。
+`dot_claude/dot_env` に `op://` 参照だけを書いておき（実値は入らない）、`~/.zshrc` の `_op_env_refresh` が `op inject` で解決して `$TMPDIR/claude-mcp-env`（0600・TTL 8時間）にキャッシュする。`claude` は zsh 関数でラップしてあり、起動時にキャッシュを更新してから本体を呼ぶ。MCP サーバー（Atlassian）は使うプロジェクトごとに local スコープで登録しており、`claude` プロセスの環境変数をそのまま継承する。
 
 通常のシェル起動はキャッシュを読むだけで `op` を呼ばないので、新しいターミナルタブが認証で待たされることはない。
 
