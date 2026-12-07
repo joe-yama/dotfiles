@@ -1,13 +1,17 @@
 {
   "permissions": {
     "allow": [
-      "Bash(JJ_EDITOR=true jj describe -m ' *)",
-      "Bash(cd *)",
-      "Bash(curl *)"
+      "WebFetch(domain:developer.atlassian.com)",
+      "Bash(chezmoi diff:*)",
+      "mcp__plugin_github_github__get_file_contents",
+      "Bash(system_profiler SPSoftwareDataType *)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:felixkratz.github.io)",
+      "WebFetch(domain:www.takeokunn.org)",
+      "WebFetch(domain:zackreed.me)",
+      "Read(//Users/user/.config/zellij/plugins/**)",
+      "Read(//Users/user/.cache/**)",
+      "Bash(/bin/ls *)"
     ]
-  },
-  "sandbox": {
-    "enabled": false,
-    "autoAllowBashIfSandboxed": false
   }
 }
