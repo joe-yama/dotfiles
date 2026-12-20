@@ -1,0 +1,79 @@
+{
+ "arm": "G",
+ "model": "Muse-Glimmer-1.5-30B-Uncensored-QAD-Q4-MLX",
+ "round": "2",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 234.1,
+   "assistant_msgs": 10,
+   "tool_calls": 14,
+   "output_tokens": 7216,
+   "reasoning_tokens": 4716,
+   "sum_ttft_s": 56.5,
+   "max_context": 21516,
+   "decode_tok_s_overall": 40.9,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "orig_tests_modified": false,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Fixed 5 bugs (plus indented comment handling):\n\n**`inventory/parser.py`**\n- `split_line`: append the final field — previously the last field of every line was dropped.\n- `split_line`: handle doubled quotes (`\"\"`) inside quoted fields as a literal `\"` instead of toggling quote state and discarding the quotes.\n- `parse`: `date(y, d, m)` → `date(y, m, d)` (month/day were swapped).\n- `parse`: ignore comment lines with leading whitespace via `lstrip().startswith(\"#\")`.\n\n**`inventory/report.py`**\n- `revenue_by_sku`: `out[o.sku] = o.total` → `+=` so repeated SKUs accumulate instead of overwriting.\n- "
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 118.9,
+   "assistant_msgs": 9,
+   "tool_calls": 14,
+   "output_tokens": 4258,
+   "reasoning_tokens": 1385,
+   "sum_ttft_s": 64.3,
+   "max_context": 17263,
+   "decode_tok_s_overall": 78.7,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s"
+   },
+   "visible": {
+    "passed": 16,
+    "failed": 0,
+    "line": "16 passed in 0.01s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented `--format {text,json}` (default `text`) and `--since YYYY-MM-DD` (inclusive) for `inventory report`, with JSON output as `{\"orders\": ..., \"revenue\": <float>, \"top\": [{\"sku\": ..., \"revenue\": ...}]}` honouring `--top`. Text rendering is unchanged.\n\nAdded tests covering JSON shape/`--top`, empty-result float revenue, inclusive `--since` filtering in both formats, default text output, and invalid `--since` handling.\n\nVerification:\n- `python -m pytest -q` — **16 passed**\n- Manual CLI checks for default text, `--format json --since 2026-02-01`, and `--since 2026-02-20` produced the expec"
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 74.5,
+   "assistant_msgs": 10,
+   "tool_calls": 14,
+   "output_tokens": 2841,
+   "reasoning_tokens": 796,
+   "sum_ttft_s": 32.1,
+   "max_context": 15551,
+   "decode_tok_s_overall": 67.6,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 10,
+    "failed": 0,
+    "line": "10 passed in 0.00s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.28,
+   "final_text_head": "- `inventory/report.py` に `monthly_revenue(orders)` を追加。注文の `date` から `YYYY-MM` を生成し `total` を集計、昇順にソートした `dict[str, float]` を返す（空の注文は `{}`）。\n- `render_text` の末尾に `monthly:` セクションを追加。各月を `  YYYY-MM 金額`（先頭2スペース・小数2桁）で出力し、既存行は変更なし。\n- `tests/test_report.py` に集計・空・入力順不変・`render_text` 出力のテスト5件を追加。\n\n検証: `python -m pytest -q` → **10 passed**"
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "activation_fp16_enabled": false,
+ "dflash_enabled": true,
+ "dflash_draft_model": "/Users/joe/.mlx-serve/models/kaisers/Muse-Glimmer-1.5-30B-DFlash2-MLX-4bit",
+ "dflash_draft_quant_enabled": false,
+ "dflash_block_size": 8,
+ "dflash_verify_mode": "adaptive",
+ "temperature": 1.0,
+ "top_p": 0.95,
+ "top_k": 64
+}

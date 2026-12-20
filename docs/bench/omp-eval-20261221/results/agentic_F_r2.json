@@ -1,0 +1,79 @@
+{
+ "arm": "F",
+ "model": "AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw",
+ "round": "2",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 140.2,
+   "assistant_msgs": 11,
+   "tool_calls": 17,
+   "output_tokens": 8997,
+   "reasoning_tokens": 4383,
+   "sum_ttft_s": 11.3,
+   "max_context": 22409,
+   "decode_tok_s_overall": 81.6,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "orig_tests_modified": false,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Fixed. Five bugs across two modules — `python -m pytest -q`: **5 passed**.\n\n**`inventory/parser.py`**\n1. `split_line` never emitted the last field — the trailing `cur` was dropped, so every row lost its final column (hence `KeyError: 'date'`).\n2. `split_line` treated `\"` as a bare toggle, so a quoted field's closing quote re-opened quoting: `\"Gadget, deluxe\",1,...` swallowed the rest of the line, and `\"\"` was deleted instead of yielding a literal `\"` (test expected `The \"Best\" Gizmo`). Rewrote as a proper state machine: `\"\"` → one `\"`, a quote only opens/closes at field boundaries.\n3. `parse` "
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 81.5,
+   "assistant_msgs": 10,
+   "tool_calls": 13,
+   "output_tokens": 5817,
+   "reasoning_tokens": 3010,
+   "sum_ttft_s": 8.9,
+   "max_context": 17411,
+   "decode_tok_s_overall": 81.2,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s"
+   },
+   "visible": {
+    "passed": 17,
+    "failed": 0,
+    "line": "17 passed in 0.01s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Done. Summary:\n\n**Changes**\n- `inventory/report.py` — added `filter_since(orders, since)` (keeps orders on/after the date; pass-through when `None`) and `render_json(orders, n)` emitting a single JSON object `{\"orders\", \"revenue\", \"top\": [{\"sku\", \"revenue\"}, ...]}`; `top` comes from `top_skus`, so it honours `--top`. Amounts are `float(round(x, 2))` so empty results render as `0.0`, not `0`. `render_text` untouched.\n- `inventory/__main__.py` — added `--format {text,json}` (default `text`) and `--since YYYY-MM-DD` (`type=date.fromisoformat`, so bad dates exit 2 with an argparse error). Filterin"
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 37.6,
+   "assistant_msgs": 10,
+   "tool_calls": 10,
+   "output_tokens": 2546,
+   "reasoning_tokens": 1017,
+   "sum_ttft_s": 8.3,
+   "max_context": 14129,
+   "decode_tok_s_overall": 88.9,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 0.00s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.26,
+   "final_text_head": "完了です。`python -m pytest -q` → **9 passed**(既存 5 + 新規 4)。\n\n## 変更内容\n\n**`inventory/report.py`**\n- `monthly_revenue(orders)` を追加:各注文の `date` を `\"YYYY-MM\"` に変換して `defaultdict(float)` に `total` を積み立て、月キーの昇順(辞書順 = 時系列順)で `dict` を返します。注文が無ければ空 dict。既存の `revenue_by_sku` と同じパターンです。\n- `render_text` の末尾に `monthly:` セクションを追加:`monthly_revenue` の各月を `  YYYY-MM 金額`(インデント 2 スペース、金額は `:.2f` で小数点以下 2 桁)で 1 行ずつ出力。既存の `orders:` / `revenue:` / `top:` 行はそのまま維持。\n\n**`tests/test_report.py`** — テスト 4 本追加:\n- `test_monthly_revenue`:サンプル CSV で `{\"2026-01\": 7.0, \"2026-02\": 34.0, \"2026-03\": 3.75}` になること\n- `test_monthly_revenu"
+  }
+ }
+}

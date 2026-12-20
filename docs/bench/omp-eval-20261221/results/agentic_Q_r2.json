@@ -1,0 +1,79 @@
+{
+ "arm": "Q",
+ "model": "AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-8bit",
+ "round": "2",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 97.8,
+   "assistant_msgs": 8,
+   "tool_calls": 11,
+   "output_tokens": 8280,
+   "reasoning_tokens": 5884,
+   "sum_ttft_s": 8.3,
+   "max_context": 19914,
+   "decode_tok_s_overall": 93.7,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "orig_tests_modified": false,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All 5 tests pass, the CLI works end-to-end, and uncovered edge cases (empty/trailing quoted fields, `n` > number of SKUs, `render_text` output, month/day ordering) all check out.\n\n## Bugs fixed (5 total)\n\n**`inventory/parser.py`**\n1. **`split_line` dropped the last field** — no `fields.append(cur)` before `return`. This broke `split_line('1,\"a, b\",3')` and, via `parse`, silently truncated the header so the `date` column vanished (`KeyError: 'date'`).\n2. **`split_line` didn't unescape doubled quotes** — `\"\"` inside a quoted field now becomes a literal `\"` (per the docstring: *\"a quoted field ca"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 160.2,
+   "assistant_msgs": 15,
+   "tool_calls": 22,
+   "output_tokens": 14308,
+   "reasoning_tokens": 9511,
+   "sum_ttft_s": 7.9,
+   "max_context": 28663,
+   "decode_tok_s_overall": 94.9,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s"
+   },
+   "visible": {
+    "passed": 16,
+    "failed": 0,
+    "line": "16 passed in 0.01s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Both options are in, with the suite green.\n\n**Changes**\n\n- `inventory/report.py`\n  - `filter_since(orders, since=None)` — keeps orders with `o.date >= since`; `None` returns the list untouched.\n  - `render_json(orders, n=3)` — one `json.dumps` of `{\"orders\": …, \"revenue\": float(sum), \"top\": [{\"sku\", \"revenue\"}, …]}` (revenue forced to float so an empty set yields `0.0`, not `0`), `top` reuses `top_skus`, so `--top` applies.\n  - `render_text`, `revenue_by_sku`, `top_skus` untouched.\n- `inventory/__main__.py`\n  - `--format {text,json}` defaulting to `text`; `--since YYYY-MM-DD` via a `date_arg` "
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 69.2,
+   "assistant_msgs": 8,
+   "tool_calls": 13,
+   "output_tokens": 6149,
+   "reasoning_tokens": 3922,
+   "sum_ttft_s": 3.8,
+   "max_context": 17796,
+   "decode_tok_s_overall": 94.9,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 11,
+    "failed": 0,
+    "line": "11 passed in 0.00s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.25,
+   "final_text_head": "`python -m pytest -q` → **11 passed**(全テスト成功)。CLI での実出力も上記の通り確認済みです。\n\n## 変更内容\n\n**`inventory/report.py`**\n- `monthly_revenue(orders)` を追加。各注文を `o.date.strftime(\"%Y-%m\")`(例: `2026-01`)で.month キーに集計し、`sorted` で月の昇順に整列した dict を返します(注文なしなら空 dict)。キー形式が `YYYY-MM` でゼロ埋めされているため、文字列昇順＝時系列順になります。\n- `render_text` の末尾に `monthly:` セクションを追加。既存の `orders:` / `revenue:` / `top:` の行はそのまま残し、その後に `monthly:` 見出しと、各月を `  YYYY-MM 金額`(先頭半角スペース2つ、金額は小数点以下2桁)の行を続けます。\n\n**`tests/test_report.py`**(テスト6件追加)\n- `test_monthly_revenue`: サンプル CSV で月別合計が正しいこと(`2026-01: 7.0`, `2026-02: 34.0`, `2026-03: 3.75`)\n- `test_monthly_reve"
+  }
+ }
+}

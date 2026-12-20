@@ -1,0 +1,79 @@
+{
+ "arm": "Q",
+ "model": "AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-8bit",
+ "round": "1",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 265.8,
+   "assistant_msgs": 13,
+   "tool_calls": 12,
+   "output_tokens": 23733,
+   "reasoning_tokens": 18979,
+   "sum_ttft_s": 10.0,
+   "max_context": 35654,
+   "decode_tok_s_overall": 93.4,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "orig_tests_modified": false,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All green. Final state of the verification after the last edit:\n\n- **`python -m pytest -q`** → **5 passed** (was 5 failed).\n- **Edge-case script** (beyond the tests): `split_line` agrees with the stdlib `csv` module on 13 non-empty quoting cases (doubled quotes mid-field/adjacent to commas, lone-quote field, empty quoted field, trailing comma, spaces); `parse` handles CRLF + comment + blank lines and a quoted name containing `\"\"`; a `2026-12-31` date (day > 12) confirms the month/day order; revenue accumulates across multiple orders per SKU; `top_skus` with `n > len` and empty input; `render_t"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 114.5,
+   "assistant_msgs": 11,
+   "tool_calls": 15,
+   "output_tokens": 10602,
+   "reasoning_tokens": 6689,
+   "sum_ttft_s": 4.8,
+   "max_context": 22924,
+   "decode_tok_s_overall": 97.7,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s"
+   },
+   "visible": {
+    "passed": 18,
+    "failed": 0,
+    "line": "18 passed in 0.01s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Done. Both options are wired in, tested, and the suite is green.\n\n## Changes\n\n**`inventory/report.py`**\n- `filter_since(orders, since)` — keeps orders with `date >= since`; `None` keeps all (shared by both formats).\n- `render_json(orders, n)` — emits `{\"orders\", \"revenue\", \"top\"}` with `revenue` forced to `float` (so an empty set serializes `0.0`, not `0`) and `top` honouring `n`. `render_text` is untouched.\n\n**`inventory/__main__.py`**\n- `--format {text,json}`, default `text`.\n- `--since YYYY-MM-DD` parsed via `date.fromisoformat` (bad input → clean argparse error, exit 2).\n- Filter applied b"
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 54.1,
+   "assistant_msgs": 8,
+   "tool_calls": 14,
+   "output_tokens": 4658,
+   "reasoning_tokens": 2872,
+   "sum_ttft_s": 3.9,
+   "max_context": 16259,
+   "decode_tok_s_overall": 94.2,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 0.00s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.29,
+   "final_text_head": "完了しました。`python -m pytest -q` で **9 passed**(既存 5 + 新規 4)、CLI の smoke 実行でも出力を確認済みです。\n\n## 変更内容\n\n**`inventory/report.py`**\n- `monthly_revenue(orders)` を追加: 各注文を `f\"{year:04d}-{month:02d}\"` のキーで `defaultdict` に集計し、`sorted()` で月の昇順に並べ替えた dict を返します。注文がなければ空 dict。\n- `render_text` の末尾に `monthly:` セクションを追加: `monthly_revenue(orders)` の各月を `  YYYY-MM 金額`(先頭半角スペース 2 つ、金額は小数点以下 2 桁)の形式で 1 行ずつ出力。既存の `orders:` / `revenue:` / `top:` の行はそのままです。\n\n**`tests/test_report.py`** にテストを 4 件追加\n- `test_monthly`: サンプルデータで `\"2026-01\": 7.0, \"2026-02\": 34.0, \"2026-03\": 3.75` と値が正しく、キーが昇順であること。\n- `test_monthly_sorted_even_if"
+  }
+ }
+}

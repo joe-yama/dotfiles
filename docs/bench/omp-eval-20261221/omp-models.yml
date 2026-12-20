@@ -1,0 +1,32 @@
+providers:
+  local:
+    baseUrl: http://127.0.0.1:11234/v1
+    api: openai-completions
+    apiKey: evalkey
+    compat:
+      supportsDeveloperRole: false
+      supportsReasoningEffort: true
+      maxTokensField: max_tokens
+      thinkingFormat: openai
+    models:
+      - id: AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-8bit
+        name: Qwen4-35B-A3B Uncensored
+        contextWindow: 262144
+        maxTokens: 32768
+        reasoning: true
+        thinking: { mode: effort, efforts: [low, high, xhigh] }
+        input: [text]
+      - id: AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw
+        name: Qwen3.8-Flash-Next Uncensored
+        contextWindow: 262144
+        maxTokens: 32768
+        reasoning: true
+        thinking: { mode: effort, efforts: [low, medium, xhigh] }
+        input: [text]
+      - id: Muse-Glimmer-1.5-30B-Uncensored-QAD-Q4-MLX
+        name: Muse Glimmer 1.5 Uncensored
+        contextWindow: 262144
+        maxTokens: 32768
+        reasoning: true
+        thinking: { mode: effort, efforts: [low, medium, high, xhigh] }
+        input: [text]

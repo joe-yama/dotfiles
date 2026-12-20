@@ -1,0 +1,79 @@
+{
+ "arm": "F",
+ "model": "AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw",
+ "round": "1",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 75.1,
+   "assistant_msgs": 9,
+   "tool_calls": 9,
+   "output_tokens": 4035,
+   "reasoning_tokens": 2795,
+   "sum_ttft_s": 23.9,
+   "max_context": 15570,
+   "decode_tok_s_overall": 80.6,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.00s"
+   },
+   "orig_tests_modified": false,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All green. Five bugs fixed across the two modules:\n\n**`inventory/parser.py`**\n1. **`split_line` dropped the last field** — the accumulator `cur` was never flushed after the loop, so every line lost its final column (this caused the `KeyError: 'date'` cascade, since the header itself lost `date`).\n2. **`split_line` mangled doubled quotes** — `\"\"` inside a quoted field just toggled the quote flag twice, deleting the quotes. Now an escaped `\"\"` inside a quoted field emits one literal `\"` (e.g. `\"The \"\"Best\"\" Gizmo\"` → `The \"Best\" Gizmo`).\n3. **`parse` swapped month and day** — `date(y, d, m)` → `"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 80.1,
+   "assistant_msgs": 11,
+   "tool_calls": 16,
+   "output_tokens": 5619,
+   "reasoning_tokens": 2488,
+   "sum_ttft_s": 10.0,
+   "max_context": 17480,
+   "decode_tok_s_overall": 81.2,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s"
+   },
+   "visible": {
+    "passed": 17,
+    "failed": 0,
+    "line": "17 passed in 0.01s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Done. All 17 tests pass (`python3 -m pytest -q` → `17 passed`).\n\n**Changes**\n- `inventory/report.py` — added `filter_since(orders, since)` (keeps orders with `date >= since`; `None` passes through) and `render_json(orders, n)` → single JSON object `{\"orders\": count, \"revenue\": float, \"top\": [{\"sku\", \"revenue\"}, ...]}`, with `top` reusing `top_skus` so it honours `--top` and revenue is coerced with `float()` so an empty result serialises as `0.0`.\n- `inventory/__main__.py` — added `--format {text,json}` (default `text`) and `--since YYYY-MM-DD` (strict `strptime`, bad values exit via argparse w"
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 42.6,
+   "assistant_msgs": 10,
+   "tool_calls": 11,
+   "output_tokens": 2772,
+   "reasoning_tokens": 723,
+   "sum_ttft_s": 9.5,
+   "max_context": 14689,
+   "decode_tok_s_overall": 85.8,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s"
+   },
+   "visible": {
+    "passed": 10,
+    "failed": 0,
+    "line": "10 passed in 0.00s"
+   },
+   "orig_tests_modified": null,
+   "final_ja_ratio": 0.24,
+   "final_text_head": "完了です。`python -m pytest -q` → **10 passed**。\n\n## 変更内容\n\n**`inventory/report.py`**\n- `monthly_revenue(orders)` を追加:各注文の `date` から `\"YYYY-MM\"` キーを作り `defaultdict(float)` に `o.total` を加算、キーの昇順で再構築した dict を返します。注文が無ければ空 dict になります。\n- `render_text` の末尾に `monthly:` セクションを追加:`monthly_revenue` の各月を `  YYYY-MM 金額`(`{amount:.2f}` で小数点以下 2 桁)の形式で 1 行ずつ出力。既存の `orders:` / `revenue:` / `top:` 行は一切変更していません。\n\n**`tests/test_report.py`**\n- `test_monthly_revenue`:サンプル CSV で `{2026-01: 7.0, 2026-02: 34.0, 2026-03: 3.75}` になること。\n- `test_monthly_revenue_empty`:注文なしで `{}`。\n- `test_monthly_revenue_sorted`:日付がシャッフルされた入力"
+  }
+ }
+}
