@@ -1,0 +1,26 @@
+# omp (oh-my-pi) のモデル定義。ローカル LLM 1 本だけを登録する (2026-12-21)。
+# サーバーは LaunchAgent local.mlx-serve (127.0.0.1:8080、private_Library/LaunchAgents/local.mlx-serve.plist)。
+# 選定と実測: docs/bench/summary-20261221.md、全体像: docs/local-llm-architecture.md
+#
+# - id は mlx-serve のモデル id (<org>/<repo>)。モデルを替えるときは plist の --model と揃える。
+# - apiKey はダミー。mlx-serve は loopback からのリクエストにキーを要求しない。
+# - thinking の段階はチャットテンプレートが受け付ける reasoning_effort (Flash-Next は low / medium / xhigh)。
+#   compat.thinkingFormat: openai で reasoning_effort として送られる。
+providers:
+  local:
+    baseUrl: http://127.0.0.1:8080/v1
+    api: openai-completions
+    apiKey: local
+    compat:
+      supportsDeveloperRole: false
+      supportsReasoningEffort: true
+      maxTokensField: max_tokens
+      thinkingFormat: openai
+    models:
+      - id: AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw
+        name: Qwen3.8-Flash-Next Uncensored (local)
+        contextWindow: 262144
+        maxTokens: 32768
+        reasoning: true
+        thinking: { mode: effort, efforts: [low, medium, xhigh] }
+        input: [text]

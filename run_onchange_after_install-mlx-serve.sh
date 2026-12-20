@@ -5,8 +5,9 @@ set -euo pipefail
 # ~/.local/opt/mlx-serve に配置する。llama.cpp と同じ方式 (build/version を dotfiles で固定)。
 #
 # 2026-09-05 の実機 A/B で Qwen3.8-Flash-Next の decode が llama.cpp の約 2 倍
-# (short 70 vs 34 tok/s、24k 後 58 vs 26 tok/s) だったため、llama-swap の両エントリ
-# (本命 / 無検閲) を mlx-serve に切り替えた。詳細: docs/mlxserve-ab-20260905.md
+# (short 70 vs 34 tok/s、24k 後 58 vs 26 tok/s) だったため mlx-serve に切り替えた
+# (docs/mlxserve-ab-20260905.md)。2026-12-21 から llama-swap を外し、単一モデルを
+# LaunchAgent local.mlx-serve が直接常駐させる (docs/local-llm-architecture.md)。
 #
 # Homebrew formula (ddalcu/mlx-serve tap) は同じ tarball を入れて install_name_tool で
 # rpath を書き換えるだけ。tarball の配置 (mlx-serve-macos-arm64/{mlx-serve,lib/}) を
@@ -15,9 +16,8 @@ set -euo pipefail
 # 更新手順: MLX_SERVE_VERSION と MLX_SERVE_SHA256 を書き換える (sha256 は
 #           https://raw.githubusercontent.com/ddalcu/mlx-serve/main/Formula/mlx-serve.rb に載る)
 #           → chezmoi apply (この script が再実行される)
-#           → launchctl kickstart -k gui/$UID/local.llama-swap
-# llama-swap は ~/.config/llama-swap/config.yaml の macro `mlx_serve` で
-# ~/.local/opt/mlx-serve/current/mlx-serve-macos-arm64/mlx-serve を参照する。
+#           → launchctl kickstart -k gui/$UID/local.mlx-serve
+# LaunchAgent local.mlx-serve が ~/.local/opt/mlx-serve/current/mlx-serve-macos-arm64/mlx-serve を参照する。
 #
 # 履歴: 26.9.1 (2026-09-05 導入) → 26.9.2 (2026-09-12、prefix cache 追従 / 長文 OOM でサーバが死なない /
 #       JSON 制約デコード高速化 / MTP の文脈長による自動 on-off。docs/llmdaily20260912.md の (c) 参照)。
@@ -31,12 +31,15 @@ set -euo pipefail
 #       分岐再開をチェックポイントから、エージェント次ターンでのキャッシュ済み応答の再利用、画像+並列での
 #       クラッシュ修正、reasoning_effort が思考を打ち切らなくなった (上限は reasoning budget のみ)。
 #       sha256 は Formula 掲載値 = Release asset digest)。
+#       → 26.12.6 (2026-12-21、llama-swap 撤去と同時。ttl の代わりに --idle-evict-secs で無アクセス時に
+#       モデルを降ろす (実測: 降ろすと wired 81→5GB、次のリクエストで 13 秒かけて再ロード)。
+#       sha256 は Release asset digest)。
 #
 # モデルは ~/.mlx-serve/models/<org>/<repo>/ に置く (`mlx-serve pull <org/repo>` か手動)。
 # ⚠️ `mlx-serve pull` は既存ディレクトリの欠落シャードを検出しないので、手動取得したときは
 #    HF API (?blobs=true) の siblings サイズと全ファイルを照合すること。
-MLX_SERVE_VERSION="26.11.2"
-MLX_SERVE_SHA256="550561d8bee59c40163da5e356d107fc290544c5f5d07d5add9943571b6930b5"
+MLX_SERVE_VERSION="26.12.6"
+MLX_SERVE_SHA256="0fc4cddd1fdb2ec8735685be384a15e49909de6186fb05c8b172ffdd93635fdf"
 
 PREFIX="$HOME/.local/opt/mlx-serve"
 DEST="$PREFIX/mlx-serve-$MLX_SERVE_VERSION"

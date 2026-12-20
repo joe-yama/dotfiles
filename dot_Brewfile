@@ -1,9 +1,9 @@
 tap "felixkratz/formulae"
+tap "can1357/tap"
 tap "hashicorp/tap"
 tap "jstkdng/programs"
 tap "k1LoW/tap"
 tap "manaflow-ai/cmux"
-tap "mostlygeek/llama-swap"
 tap "nikitabobko/tap"
 tap "terraform-linters/tap"
 tap "yakitrak/yakitrak"
@@ -46,26 +46,19 @@ brew "mactop"
 brew "markdownlint-cli2"
 brew "mise"
 brew "k1LoW/tap/mo"
-brew "mostlygeek/llama-swap/llama-swap"
 brew "helix"
 brew "lua-language-server"
 brew "marksman"
 brew "neovim"
 brew "nkf"
 brew "node"
-# llama.cpp / mlx-serve は Homebrew ではなく公式リリースバイナリを使う
-# (run_onchange_after_install-llama-cpp.sh → ~/.local/opt/llama.cpp/current、
-#  run_onchange_after_install-mlx-serve.sh → ~/.local/opt/mlx-serve/current)。
-# 2026-09-05 から llama-swap の上流は mlx-serve のみ (docs/local-llm-architecture.md)。
-# formula は -DLLAMA_USE_SYSTEM_GGML=ON で別 formula `ggml` に依存しており、
-# ggml の同期遅れで master (qwen4exp 修正込み b10767+) がビルドできない (2026-09-03)。
-# 安定版 formula が Qwen3.8-Flash-Next を読めるようになったら戻してよい。
-brew "opencode"
-brew "qwen-code"
-brew "caddy"
+# ローカル LLM のサーバー mlx-serve は Homebrew ではなく公式リリースバイナリを使う
+# (run_onchange_after_install-mlx-serve.sh → ~/.local/opt/mlx-serve/current)。
+# コーディングエージェントは omp (oh-my-pi)、スマートフォン向け Web UI は Paseo
+# (pnpm グローバル、run_onchange_after_install-paseo.sh)。全体像: docs/local-llm-architecture.md
+brew "can1357/tap/omp"
 brew "pandoc"
 brew "git-delta"
-brew "pi-coding-agent"
 brew "plantuml"
 brew "pnpm"
 brew "pre-commit"

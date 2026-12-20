@@ -64,7 +64,7 @@ status_indicators = "symbols"
 switch_ascii_input_source_in_prefix = true
 # IME 候補ウィンドウが Claude Code 等の入力位置を追従するように
 reveal_hidden_cursor_for_cjk_ime = true
-cjk_ime_agents = ["claude", "pi", "opencode"]
+cjk_ime_agents = ["claude", "omp"]
 
 [ui.toast]
 delivery = "system"

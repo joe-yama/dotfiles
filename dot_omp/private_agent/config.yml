@@ -1,0 +1,22 @@
+# omp (oh-my-pi) のグローバル設定。ローカル LLM 専用 (2026-12-21)。
+# omp 自身も `omp config set` やセッション中の設定変更でこのファイルを書き換える。
+# chezmoi diff に差分が出たら、採用する側をソースに取り込む。
+#
+# モデルは dot_omp/agent/models.yml の local プロバイダ 1 本。
+modelRoles:
+  default: local/AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw
+# 2026-12-21 の評価 (docs/bench/summary-20261221.md) は xhigh で回した。それでも 3 課題で出力 1.5 万トークン。
+defaultThinkingLevel: xhigh
+# 補助機能 (judge / Spotlight / 要約など) を外部サービスに出さず、使用中のプロバイダ (= ローカル) に限る。
+# Spotlight の既定送信先は https://cloud.stencil.so。
+models:
+  offline: true
+  noJudge: true
+  noSpotlight: true
+telemetry:
+  otlpExportEnabled: false
+usage:
+  refreshInterval: "off"
+startup:
+  # brew (can1357/tap/omp) で更新するので起動時の確認は不要
+  checkUpdate: false

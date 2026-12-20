@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ローカル LLM: mlx-serve が単一モデルを 127.0.0.1:8080 で常駐させる (2026-12-21、llama-swap から移行)。
+  消費者は omp (Paseo 経由を含む) だけ。tailnet には出さない — 公開するのは Paseo の Web UI のみ。
+  全体像と選定理由: docs/local-llm-architecture.md / docs/bench/summary-20261221.md
+
+  - モデル: Qwen3.8-Flash-Next 無検閲 (AinsleyMarkov iQ-MLX 4.7bpw、常駐 ≈ 81GB wired)
+  - idle-evict 7200: 2 時間アクセスが無ければモデルを降ろす (旧 llama-swap の ttl 相当)。
+    次のリクエストで 13 秒ほどかけて自動で再ロードする。
+  - timeout 0 / prefix-cache: 長い prefill の行列待ちで切断しない、エージェントの長文脈を再 prefill しない
+    (経緯は docs/local-llm-architecture.md の運用メモ)。
+  - ロード前メモリチェック (preflight) で拒否されると終了する。ThrottleInterval で再起動の間隔を空ける。
+  モデルを替えるとき: --model と omp の models.yml (dot_omp/agent/models.yml) の id を揃える。
+  反映: chezmoi apply ~/Library/LaunchAgents/local.mlx-serve.plist
+        launchctl bootout gui/$UID/local.mlx-serve; launchctl bootstrap gui/$UID ~/Library/LaunchAgents/local.mlx-serve.plist
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>local.mlx-serve</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/joe/.local/opt/mlx-serve/current/mlx-serve-macos-arm64/mlx-serve</string>
+		<string>serve</string>
+		<string>--model</string>
+		<string>/Users/joe/.mlx-serve/models/AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw</string>
+		<string>--host</string>
+		<string>127.0.0.1</string>
+		<string>--port</string>
+		<string>8080</string>
+		<string>--ctx-size</string>
+		<string>262144</string>
+		<string>--timeout</string>
+		<string>0</string>
+		<string>--prefix-cache-mem</string>
+		<string>12GB</string>
+		<string>--prefix-cache-entries</string>
+		<string>64</string>
+		<string>--idle-evict-secs</string>
+		<string>7200</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>60</integer>
+	<key>StandardOutPath</key>
+	<string>/Users/joe/Library/Logs/mlx-serve.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/joe/Library/Logs/mlx-serve.log</string>
+	<key>WorkingDirectory</key>
+	<string>/Users/joe</string>
+</dict>
+</plist>

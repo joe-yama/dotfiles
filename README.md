@@ -57,7 +57,8 @@ chezmoi + 1Password CLI で管理する macOS 設定ファイル群。シェル�
 |--------|------|-------------|
 | **[mise](https://mise.jdx.dev/)** | ランタイム・ツールバージョン管理（言語・CLIツールの統合バージョニング） | `dot_config/mise/config.toml` |
 | **[Worktrunk](https://github.com/nicois/worktrunk)** | Git worktree ベースのブランチ管理。Claude Code (haiku) によるコミットメッセージ自動生成 | `dot_config/worktrunk/config.toml` |
-| **[OpenCode](https://github.com/sst/opencode)** | ターミナルベースの AI コーディングエージェント CLI | `dot_config/opencode/opencode.json` |
+| **[oh-my-pi (omp)](https://github.com/can1357/oh-my-pi)** | ターミナルベースの AI コーディングエージェント CLI。ローカル LLM (mlx-serve) 専用に設定 | `dot_omp/private_agent/` |
+| **[Paseo](https://github.com/getpaseo/paseo)** | omp をスマートフォンのブラウザから操作するデーモン + Web UI (tailnet 公開) | `private_Library/LaunchAgents/local.paseo.plist` |
 
 ### エディタ
 
@@ -115,7 +116,7 @@ chezmoi のソースディレクトリ。ファイル名のプレフィックス
 | `dot_gitconfig.local.tmpl` | `~/.gitconfig.local` | Work identity (1Password) |
 | `dot_gitconfig-personal.tmpl` | `~/.gitconfig-personal` | Personal identity (1Password) |
 | `private_dot_ssh/` | `~/.ssh/` | SSH config (dir 0700, `private_` files 0600) |
-| `dot_config/` | `~/.config/` | ghostty, aerospace, borders, sketchybar, jj, gh, yazi, helix, mise, worktrunk, opencode |
+| `dot_config/` | `~/.config/` | ghostty, aerospace, borders, sketchybar, jj, gh, yazi, helix, mise, worktrunk |
 | `dot_config/herdr/` | `~/.config/herdr/` | herdr config (`config.toml`) |
 | `dot_config/private_karabiner/` | `~/.config/karabiner/` | Karabiner-Elements (dir 0700, `karabiner.json` 0600; アプリが書き換える揮発ファイル) |
 | `dot_config/jj/config.toml.tmpl` | `~/.config/jj/config.toml` | jj identity (1Password) |
@@ -153,10 +154,6 @@ email = {{ .identity.work.email }}
 `dot_claude/dot_env` に `op://` 参照だけを書いておき（実値は入らない）、`~/.zshrc` の `_op_env_refresh` が `op inject` で解決して `$TMPDIR/claude-mcp-env`（0600・TTL 8時間）にキャッシュする。`claude` は zsh 関数でラップしてあり、起動時にキャッシュを更新してから本体を呼ぶ。MCP サーバー（Atlassian）は使うプロジェクトごとに local スコープで登録しており、`claude` プロセスの環境変数をそのまま継承する。
 
 通常のシェル起動はキャッシュを読むだけで `op` を呼ばないので、新しいターミナルタブが認証で待たされることはない。
-
-### 3. Hermes の Discord トークン
-
-`dot_hermes/private_dot_env.tmpl` のみ `onepasswordRead` を直接使う。`chezmoi apply` 時に実値が `~/.hermes/.env` へ書き出される。
 
 ### サインインしていないとき
 

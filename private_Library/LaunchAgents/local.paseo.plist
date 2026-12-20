@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Paseo デーモン + Web UI (2026-12-21)。omp をスマートフォンから操作する入口。
+  - 127.0.0.1:6767 だけで待ち受け、tailscale serve が tailnet に HTTPS で出す:
+      tailscale serve --bg --https=443 http://127.0.0.1:6767
+    tailscale serve は Host を保ったまま X-Forwarded-Proto を付ける。デーモンは loopback からの
+    X-Forwarded-* を信頼するので WebSocket も wss で通る。
+  - PASEO_HOSTNAMES: Host ヘッダの許可リスト (DNS rebinding 対策)。tailnet 名が変わったら直す。
+  - PASEO_RELAY_ENABLED=false: Paseo 公式 relay (relay.paseo.sh) を使わない。経路は tailnet だけ。
+  - 環境変数で与えた設定は config.json より優先され、UI から変えられない。
+  - パスワードは config.json (デーモン管理) に保存される。初回に `paseo daemon set-password`。
+  - omp はこの PATH から探される。omp の設定は ~/.omp/agent (dot_omp/private_agent)。
+  導入: run_onchange_after_install-paseo.sh、全体像: docs/local-llm-architecture.md
+  ログ: ~/Library/Logs/paseo.log と ~/.paseo/daemon.log
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>local.paseo</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/joe/Library/pnpm/bin/paseo</string>
+		<string>daemon</string>
+		<string>run</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/Users/joe/.local/bin:/Users/joe/Library/pnpm/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<key>PNPM_HOME</key>
+		<string>/Users/joe/Library/pnpm</string>
+		<key>LANG</key>
+		<string>en_US.UTF-8</string>
+		<key>PASEO_LISTEN</key>
+		<string>127.0.0.1:6767</string>
+		<key>PASEO_WEB_UI_ENABLED</key>
+		<string>true</string>
+		<key>PASEO_RELAY_ENABLED</key>
+		<string>false</string>
+		<key>PASEO_HOSTNAMES</key>
+		<string>josukes-macbook-pro.tail97ab8.ts.net</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>30</integer>
+	<key>StandardOutPath</key>
+	<string>/Users/joe/Library/Logs/paseo.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/joe/Library/Logs/paseo.log</string>
+	<key>WorkingDirectory</key>
+	<string>/Users/joe</string>
+</dict>
+</plist>

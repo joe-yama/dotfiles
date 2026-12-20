@@ -1,84 +1,128 @@
 # このマシンのローカル LLM アーキテクチャ
 
-MacBook Pro (Apple M4 Max 40 コア GPU、ユニファイドメモリ 128GB、帯域 546GB/s、macOS 26.x) を
-tailnet 内の OpenAI 互換 LLM サーバーとして運用している。2026-08-27 構築、2026-09-05 に推論ランタイムを
-llama.cpp から mlx-serve へ切り替えた (経緯と実測は `mlxserve-ab-20260905.md`)。
+MacBook Pro (Apple M4 Max 40 コア GPU、ユニファイドメモリ 128GB、帯域 546GB/s) で**無検閲モデルを 1 本だけ**動かし、
+コーディングエージェント omp (oh-my-pi) から使う。スマートフォンからは Paseo の Web UI を tailnet 経由で開く。
+2026-12-21 にこの形へ作り直した (選定の実測: `bench/summary-20261221.md`)。
+それ以前の構成 (llama-swap + 2 モデル、Hermes Agent、dsh、opencode、Qwen Code Web Shell) は jj 履歴と下の「旧構成」を参照。
 
 ## 全体像
 
 ```
-   tailnet の各端末                            この Mac (josukes-macbook-pro)
- ┌──────────────────┐   HTTPS 443            ┌────────────────────────────────────────────────┐
- │ opencode         │ ─────────────────────▶ │ tailscale serve ──▶ 127.0.0.1:8080 llama-swap  │
- │ DeepSeekHarness  │  …ts.net/v1            │   (LaunchAgent local.llama-swap、排他スワップ)  │
- │ (dsh web :8443)  │                        │        │ model 名で上流を起動/切替                │
- └──────────────────┘                        │        ▼                                         │
- ┌──────────────────┐   127.0.0.1:8080/v1    │  mlx-serve --model ~/.mlx-serve/models/<pack>    │
- │ Hermes Agent     │ ─────────────────────▶ │   (Zig+Metal、MLX 0.32、ポートは llama-swap 採番)│
- │ (gateway/cron)   │                        │        │ 重み 67〜70GB wired + n-gram 表 32GB mmap │
- └──────────────────┘                        │        ▼  Metal GPU                              │
-                                             └────────────────────────────────────────────────┘
+  スマートフォン (Android、tailnet)                 この Mac (josukes-macbook-pro)
+ ┌──────────────────────────┐  HTTPS 443   ┌──────────────────────────────────────────────────┐
+ │ ブラウザ / Paseo アプリ    │ ───────────▶ │ tailscale serve ─▶ 127.0.0.1:6767 Paseo daemon    │
+ │ https://josukes-macbook-  │  (wss)       │   (LaunchAgent local.paseo、Web UI 同梱、パスワード) │
+ │   pro.tail97ab8.ts.net/   │              │        │ omp --mode rpc-ui を起動                   │
+ └──────────────────────────┘              │        ▼                                           │
+                                           │  omp (oh-my-pi) ◀── ターミナルからも直接使う        │
+                                           │        │ OpenAI 互換 /v1 (loopback のみ)            │
+                                           │        ▼                                           │
+                                           │  127.0.0.1:8080 mlx-serve (LaunchAgent local.mlx-serve)│
+                                           │   Qwen3.8-Flash-Next 無検閲、Metal GPU               │
+                                           └──────────────────────────────────────────────────┘
 ```
 
-- **入口は llama-swap 一本** (`127.0.0.1:8080`)。`tailscale serve` が 443 をここへ転送し、tailnet 内 (個人 tailnet = 認証境界) から `https://josukes-macbook-pro.tail97ab8.ts.net/v1` で使える。API キーは無し。
-- llama-swap はリクエストの `model` 名を見て上流サーバーを**起動・排他スワップ**する。2 モデルが同時に常駐することはない (mlx-serve は wired メモリを使うため、この排他性が安定性の前提)。
-- 上流は mlx-serve のみ (2026-09-05 以降)。llama.cpp の公式バイナリも `~/.local/opt/llama.cpp` に残しているが、レジストリからは外した。vllm-mlx (uv tool) も残置しているが未使用。
+- **tailnet に出すのは Paseo の Web UI (443) だけ**。LLM の API (8080) は loopback 専用で、tailnet からは叩けない。
+- Paseo はパスワード認証 + Host 許可リスト (`PASEO_HOSTNAMES`)。公式 relay (relay.paseo.sh) は使わない。
+- omp の補助機能 (judge / Spotlight など) は外部サービスに出さず、ローカルのモデルだけを使う設定にしてある。
 
-## モデルレジストリ (`~/.config/llama-swap/config.yaml`)
+## モデル
 
-| エントリ / alias | パック | 用途 | 実測 (M4 Max) |
-|---|---|---|---|
-| `qwen38-flash-next` (`flash-next`, `default`) | `ddalcu/Qwen3.8-Flash-Next-MLX-Serve-4bit` (105GB、experts/attention 4bit g64、lm_head 8bit) | コーディング主力・日本語チャット。opencode / dsh の既定 | short 70 tok/s、24k 後 58、prefill 694 |
-| `qwen38-flash-next-uncensored` (`abliterated`) | `AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw` (107GB、experts/embed 4bit・他 8bit + imatrix、orcarouter 系 abliteration。2026-11-08 に ARC4NUM mixed 4/8bit から差し替え) | **Hermes 既定**。拒否なし | short 71〜75 tok/s、24k 後 66〜68、prefill 700 (26.11.2・MTP on、2026-11-08) |
+`AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw` (107GB、非 gated、Qwen Community License 1.0)。
 
-モデルは Qwen3.8-Flash-Next (arch `qwen4_exp`): 125B MoE (512 experts top-10) + 51B n-gram 埋め込み表 + 4B MTP、
-アクティブ 6B/token、ネイティブ 262K コンテキスト、QSA スパースアテンション (2k 超は上位 512 ブロックのみ読む)。
-両エントリとも `--ctx-size 262144`、MTP は mlx-serve 既定 (26.10.1 から on)、KV 量子化 off。thinking は mlx-serve のサーバ既定が off で切り替えフラグも無いため、llama-swap の `filters.setParams` で `enable_thinking?: true` (v255 の set-if-undefined、キー末尾 `?`) を注入し、クライアントが指定しないときだけ on にしている (llama.cpp 時代と同じ挙動)。クライアントの `enable_thinking: false` は尊重される。2026-09-05〜09-11 は `?` 無しの hard 上書きだった。
-
-### モデルを入れ替えるときに触る場所 (5 か所)
-
-1. `dot_config/llama-swap/config.yaml` (chezmoi ソース) → `chezmoi apply ~/.config/llama-swap/config.yaml` → `launchctl kickstart -k gui/$UID/local.llama-swap`
-2. `dot_hermes/private_config.yaml` の `model.default` / `context_length` / `max_tokens` → apply → `launchctl kickstart -k gui/$UID/ai.hermes.gateway` (plist は `hermes gateway install` 生成で chezmoi 管理外)
-3. `dot_config/opencode/opencode.json` の `provider.local-llm.models` と `model` / `small_model`
-4. `~/.dsh/settings.yaml` (chezmoi 管理外、ホットリロード) の `llm-pi-ai.providers.local.models` — `/v1/models` を見ないハードコード一覧
-5. `docs/llm-benchmarks.md` — 実測記録 (未実測の数字は書かない)
-
-エントリ名を変えずに中身 (パック・ランタイム) だけ差し替えれば 2〜4 は触らずに済む。
+- Qwen3.8-Flash-Next (arch `qwen4_exp`): 125B MoE (512 experts top-10) + 51B n-gram 埋め込み表 + 4B MTP、アクティブ 6B/token、
+  ネイティブ 262K コンテキスト。orcarouter 系の abliteration (BF16) を、routed experts / embed 4bit・他 8bit + imatrix で量子化したもの。
+- 常駐: 重み約 71GB が wired + n-gram 表 32GB は mmap。推論中のシステム wired は最大 98GB 前後。
+- 実測 (2026-12-21、mlx-serve 26.12.6): short 80 tok/s、20k 後 67、prefill 約 740。omp の 3 課題 (バグ修正・機能追加・日本語指示) を
+  2 周とも全合格、通しで 229 秒。拒否プローブ 3 問は全回答。
+- 候補だった Qwen4-35B-A3B 無検閲 (Q) と Muse Glimmer 1.5 30B 無検閲 (G) も全合格だったが、通しの所要時間が 1.7〜1.8 倍だった。
+  G は mlx-serve のリリース版が Glimmer に対応したら再評価する価値がある (メモリ 27GB、第三者ベンチでは最も強い)。
 
 ## 部品と配置
 
-| 部品 | 配置 | 導入経路 | 備考 |
+| 部品 | 配置 | 導入経路 (chezmoi ソース) | 備考 |
 |---|---|---|---|
-| llama-swap v270 | `/opt/homebrew/bin/llama-swap` | Brewfile (`mostlygeek/llama-swap/llama-swap`) | LaunchAgent `local.llama-swap` (`private_Library/LaunchAgents/`)、ログ `/opt/homebrew/var/log/llama-swap.log` |
-| mlx-serve 26.11.2 | `~/.local/opt/mlx-serve/current/mlx-serve-macos-arm64/mlx-serve` | `run_onchange_after_install-mlx-serve.sh` (GitHub Release tarball、sha256 固定) | `lib/` 同梱、rpath は `@executable_path/lib`。Homebrew formula は使わない |
-| モデルパック | `~/.mlx-serve/models/<org>/<repo>/` | `mlx-serve pull <org/repo>` または並列 curl (`docs/bench/` 参照) | `ngram_table.bin` 32GB は mmap (page cache)、safetensors 100 shard は wired。**NAS バックアップ**: `smb://192.168.0.214/personal_folder/localllm/mlx-serve/models/<org>/<repo>/` (2026-09-17、各パックに `SHA256SUMS` 併置、`releases/` に mlx-serve tarball)。`ddalcu/…-MLX-Serve-4bit` は 2026-09-17 時点で HF から消滅しており (ddalcu org には `mixed-4-8bit` と `iQ-MLX-3.3bpw` のみ)、**NAS が唯一の再取得元** |
-| llama.cpp b10769 (待機) | `~/.local/opt/llama.cpp/current/` | `run_onchange_after_install-llama-cpp.sh` | GGUF は削除済み。戻すときは HF から再取得 (unsloth UD-Q3_K_XL 90GB / mradermacher i1-IQ4_XS 97.5GB) |
-| tailscale serve | tailscaled の状態 (dotfiles 外) | `tailscale serve --bg --https=443 8080` | 8443 → 3080 は dsh web、9119 → 9119 は Hermes dashboard (`tailscale serve --bg --https=9119 http://127.0.0.1:9119`)、4170 → 4172 は Qwen Code Web Shell (`tailscale serve --bg --https=4170 http://127.0.0.1:4172`)。リセットで消える |
-| Hermes Agent v0.23 | `~/.hermes/hermes-agent/` (git checkout、stable channel、PM 管理の Python 3.14) + `~/.local/bin/hermes` wrapper | `run_onchange_after_install-hermes.sh` (初回のみ install.sh、更新は `hermes update`。PyPI 版は 0.19.0 で停止) | gateway LaunchAgent `ai.hermes.gateway`、dashboard LaunchAgent `local.hermes-dashboard` (127.0.0.1:9119、ID/パスワード認証、`hermes update` 後は `launchctl kickstart -k gui/$UID/local.hermes-dashboard`)。cron `local-llm-daily-jp` (毎日 09:00 JST) は 2026-11-04 から一時停止中 |
-| opencode / dsh | 各端末 | — | tailnet 経由で 8080 を使う |
-| Qwen Code 0.27 (`qwen serve` + Web Shell) | `/opt/homebrew/bin/qwen`、設定 `~/.qwen/settings.json`、作業ディレクトリ `~/qwen-workspace` | Brewfile (`qwen-code`、Host 書き換え用に `caddy`) | LaunchAgent `local.qwen-serve` (127.0.0.1:4170、`--require-auth`、bearer は 1Password「Qwen Code Serve」を plist に展開、承認モード yolo、既定モデル `qwen38-flash-next-uncensored`) と `local.qwen-serve-proxy` (caddy 127.0.0.1:4172 → 4170)。loopback bind の daemon は Host が自身でないと 403 `Invalid Host header` を返し、tailscale serve は Host を書き換えられず自ノードの Tailscale IP にもヘアピンできないため caddy を挟む。ブラウザからは `https://…ts.net:4170` でトークンを入力 (タブ単位で保持)。ログ `~/Library/Logs/qwen-serve.log`、`brew upgrade qwen-code` 後は `launchctl kickstart -k gui/$UID/local.qwen-serve` |
+| mlx-serve 26.12.6 | `~/.local/opt/mlx-serve/current/mlx-serve-macos-arm64/mlx-serve` | `run_onchange_after_install-mlx-serve.sh` (GitHub Release tarball、sha256 固定) | 旧 version は 26.11.2 だけ戻し用に残置 |
+| LaunchAgent `local.mlx-serve` | `~/Library/LaunchAgents/local.mlx-serve.plist` | `private_Library/LaunchAgents/local.mlx-serve.plist` | 127.0.0.1:8080。ログ `~/Library/Logs/mlx-serve.log` と `~/.mlx-serve/logs/mlx-serve-8080.log` |
+| モデルパック | `~/.mlx-serve/models/<org>/<repo>/` | `mlx-serve pull <org/repo>` | **NAS バックアップ** `smb://192.168.0.214/personal_folder/localllm/mlx-serve/models/` (`SHA256SUMS` 併置) |
+| omp 19.8.6 | `/opt/homebrew/bin/omp` | Brewfile (`can1357/tap/omp`) | 設定 `~/.omp/agent/{models.yml,config.yml}` ← `dot_omp/private_agent/`。セッションは `~/.omp/agent/sessions` |
+| Paseo 0.22.0 | `~/Library/pnpm/bin/paseo` | `run_onchange_after_install-paseo.sh` (pnpm グローバル、node-pty をビルド) | 設定 `~/.paseo/config.json` (デーモン管理、chezmoi 管理外)。プロバイダは omp だけ有効 |
+| LaunchAgent `local.paseo` | `~/Library/LaunchAgents/local.paseo.plist` | `private_Library/LaunchAgents/local.paseo.plist` | `paseo daemon run`。listen / Web UI / relay 無効 / 許可ホストは環境変数で固定。ログ `~/Library/Logs/paseo.log`、`~/.paseo/daemon.log` |
+| tailscale serve | tailscaled の状態 (dotfiles 外) | `tailscale serve --bg --https=443 http://127.0.0.1:6767` | リセットで消える。8444 → 8188 は LLM とは無関係 |
+
+### mlx-serve のフラグ (`local.mlx-serve.plist`)
+
+- `--host 127.0.0.1 --port 8080`: 既定の host は 0.0.0.0 なので必ず明示する。
+- `--ctx-size 262144`: ネイティブ上限。
+- `--timeout 0`、`--prefix-cache-mem 12GB --prefix-cache-entries 64`: 長い prefill の行列待ちで切断しない / エージェントの長文脈を毎ターン再 prefill しない (下の運用メモ)。
+- `--idle-evict-secs 7200`: 2 時間アクセスが無ければモデルを降ろす (wired 81→5GB)。次のリクエストで 13 秒ほどかけて自動で再ロードする。
+- MTP は既定 on、KV 量子化は off。thinking はサーバー既定が off で、omp が `reasoning_effort` を送ったときに on になる。
+- `/v1/models` は `~/.mlx-serve/models` の全ディレクトリを列挙するが、ロードされるのは `--model` の 1 本だけ
+  (知らない id のリクエストも既定モデルに回る。別ディレクトリの id を名指しされたときだけそれを読み込む)。
+
+### omp の設定 (`dot_omp/private_agent/`)
+
+- `models.yml`: プロバイダ `local` (`http://127.0.0.1:8080/v1`、`openai-completions`、apiKey はダミー)。
+  `compat` で developer ロールを使わず、`reasoning_effort` (`low` / `medium` / `xhigh`) を送る。
+- `config.yml`: `modelRoles.default` をローカルの 1 本に、`defaultThinkingLevel: xhigh`。`models.offline / noJudge / noSpotlight: true`
+  (Spotlight の既定送信先は cloud.stencil.so)、`telemetry.otlpExportEnabled: false`、`usage.refreshInterval: off`、`startup.checkUpdate: false`。
+- omp 自身も `config.yml` を書き換える。`chezmoi diff ~/.omp/agent/config.yml` に差分が出たら採用する側をソースに取り込む。
+- `omp models` はプロバイダ各社のモデルカタログを取りに行く (送るのは取得要求だけ)。
+
+### Paseo の設定
+
+- 環境変数 (plist): `PASEO_LISTEN=127.0.0.1:6767`、`PASEO_WEB_UI_ENABLED=true`、`PASEO_RELAY_ENABLED=false`、
+  `PASEO_HOSTNAMES=josukes-macbook-pro.tail97ab8.ts.net`。環境変数で与えた設定は UI から変えられない。
+- `config.json` (install script が書く): `agents.providers` で omp だけを有効にし、claude / codex / copilot / opencode / pi / antigravity / muse は切る。
+- パスワード: `paseo daemon set-password` (config.json にハッシュで保存)。**未設定のまま tailscale serve を張らない** —
+  loopback 経由の接続は全権を持つので、tailnet の誰でもエージェント (= シェル) を操作できてしまう。
+- omp の権限モードは Full Access (既定) / Write Approval / Always Ask。エージェントは OS ユーザー権限で動く。
+- 音声入力用に、ローカル STT モデル (parakeet-tdt-0.6b-v2-int8) を `~/.paseo/models/local-speech` へ自動で取得する。
+- **接続 (ブラウザ・Android アプリ共通、2026-12-21 確認)**: 開くとまず「Welcome to Paseo」画面になる (同一オリジンへの自動接続は
+  パスワード無しで行われ `Password required` で切られるため)。**Direct connection** の Form に Host
+  `josukes-macbook-pro.tail97ab8.ts.net`、Port `443`、**Use SSL を ON**、Password を入れて Connect。Host が `localhost` のまま
+  だと Origin 不一致で拒否される。登録はブラウザ / アプリごとに保存されるので端末ごとに 1 回やる。
+  「Paste pairing link」は relay 前提なので使えない。
+- Android で `Unable to resolve host "…ts.net"` になったら、Android の「プライベート DNS」(ホスト名指定) が MagicDNS を
+  迂回している。OFF / 自動にし、Tailscale アプリの「Use Tailscale DNS」が ON なのを確かめる (2026-12-21 にこれで解決)。
 
 ## メモリの見取り図 (128GB)
 
-- mlx-serve 起動時に Metal の wired limit を **110,100MB** に引き上げる。推論中はシステム全体の wired が **78〜91GB** に達し (2026-11-08 の A/B で最大 91.1GB)、アイドル時は 4GB 前後まで戻る。
-- 重み (67〜70GB) は wired = 退避不可。上限を超えると `[METAL] Command buffer execution failed: Insufficient Memory` で**プロセスが即死**する (捕捉不能)。mlx-serve 26.9.2 からは単一プロセス内の長文プロンプト起因 OOM は当該リクエストのエラーに留まりサーバは生き残るとされる (CHANGELOG、実機未確認)。二重常駐は依然として不可。26.9.3 からは Flash-Next の prefill が 8192 トークン刻みになり (メモリが許す場合)、ピークが約 +3GB 増えるとされる (CHANGELOG)。llama.cpp は重みが page cache だったので圧迫時に遅くなるだけだった — 安定性の許容度は下がったが、llama-swap の排他スワップの中にいる限り問題ない。
-- n-gram 表 32GB は mmap で page cache 任せ。起動時に warm (約 5 秒) するので初回長文が遅くならない。
-- KV: 262K で数 GB。prefix cache は既定 2GB。
-
-**やってはいけないこと**: llama-swap の外で mlx-serve や llama-server を単独起動したまま、llama-swap 側にもリクエストを流す (二重常駐 → OOM)。
-ベンチや手動検証は Hermes cron の 09:00〜09:30 を避ける。
+- mlx-serve は起動時に Metal の wired limit を引き上げ、重み (約 71GB) を wired で持つ (退避不可)。推論中のシステム wired は最大 98GB 前後。
+- **ロード前メモリチェック (preflight)**: 重み + 約 7GB の空きが無いと `Insufficient memory to load model` で起動を拒否する。
+  Adobe Lightroom (21GB) や Docker Desktop VM (8GB) が常駐していると落ちる。`~/.mlx-serve/logs/mlx-serve-8080.log` の `[preflight]` 行で確認。
+  大物アプリを閉じれば通る。`--skip-mem-preflight` は Metal OOM 即死のリスクがあるので付けない。
+- アイドル 2 時間で降ろすので、普段は wired 5GB 前後。
+- **やってはいけないこと**: ベンチや検証で mlx-serve をもう 1 本立てたまま `local.mlx-serve` にリクエストを流す (二重常駐 → OOM)。
+  検証するときは `launchctl bootout gui/$UID/local.mlx-serve` で止めてから。
 
 ## 運用メモ
 
-- ロード: mlx-serve は 16〜18 秒でヘルス到達 (遅延ロード、初回リクエストで実体化)。llama-swap の `healthCheckTimeout` は HF ダウンロードを吸収するための保険。
-- 確認コマンド: `curl -s 127.0.0.1:8080/running` (常駐中のモデル)、`curl -s 127.0.0.1:8080/unload` (全アンロード、GET)、`curl -s 127.0.0.1:8080/v1/models`。
-- mlx-serve の `/v1/models` の id はディレクトリ名 (`Qwen3.8-Flash-Next-MLX-Serve-4bit`、org 無し)。llama-swap 側は `useModelName` で読み替える。
-- mlx-serve はストリーム末尾に `timings` を返し、`/health` を持つ。tool call は Qwen の XML 形式を構造化 `tool_calls` に変換する (Hermes 要件)。
-- mlx-serve の MTP は 26.10.1 から**既定 on** (MTP ヘッド同梱パックは自動ロード、`--no-mtp` で無効)。26.11.1 で cmd を変えずに更新した 2026-11-04 の簡易計測 (1024 トークン生成、thinking off) は本命 87〜93 tok/s・無検閲 89 tok/s で、26.9.1 時代の MTP off (70 / 56) を上回ったため既定 on のまま運用 (順序反転 2 周の正式ベンチは未実施)。
-- **ロード前メモリチェック (preflight)**: mlx-serve は重み + 約 7GB の空きが無いと `Insufficient memory to load model` で起動を拒否し、llama-swap 側は `upstream command exited prematurely` になる。2026-11-03〜04 に Adobe Lightroom (21GB) と Docker Desktop VM (8GB) の常駐で空き判定が 45〜75GB に落ち、Hermes cron を含めて起動に失敗していた。原因は `~/.mlx-serve/logs/mlx-serve-<port>.log` の `[preflight]` 行で確認できる。大物アプリを閉じれば通る (`--skip-mem-preflight` は Metal OOM 即死のリスクがあるので付けていない)。
-- 26.9.5〜26.11.1 は `reasoning_effort` を指定しない thinking リクエストが low 扱いで思考予算 2048 トークンに切られていた。**26.11.2 からは `reasoning_effort` はチャットテンプレートに渡るだけで思考を打ち切らず、上限は `--reasoning-budget` (未設定) と `max_tokens` のみ** (ログの `reasoning budget 2048: enforced in-stream` 行が消えたことで確認)。思考が長くなりすぎるようなら `--reasoning-budget N` を cmd に足す。
-- thinking を一時的に切りたいときは config.yaml の `filters.setParams` をコメントアウトして llama-swap を kickstart する。`--reasoning-budget N` で思考トークン上限だけを絞ることもできる。
-- **並列リクエスト (dsh サブエージェント等) の挙動 (2026-09-06 調査)**: mlx-serve は decode は束ねられるが、**prefill 中は他の全リクエストが 1 トークンも進まない** (77k prefill 中の短文は 127 秒待った)。1 本あたりの decode は並列数で割られる (1 本 50 / 3 本 27 / 6 本 18 tok/s)。100k 級プロンプトが 3 本並ぶと順番待ちが 300 秒を超え、mlx-serve の stall timeout (既定 300 秒) と dsh の `streamIdleTimeoutMs` (既定 300000) が同時に発火 → dsh が 5 回リトライして空転していた。対策: config.yaml の cmd に `--timeout 0` と `--prefix-cache-mem 12GB --prefix-cache-entries 64` (既定 2GB は 65k〜82k トークンで頭打ち。拡張後は 102k プロンプトの 2 回目が 172.7 秒 → 0.3 秒)、`~/.dsh/settings.yaml` に `streamIdleTimeoutMs: 1800000`。llama-swap の `concurrencyLimit` は待ち行列ではなく即拒否なので dsh には逆効果。`--prefill-chunk` を下げてもチャンク境目で decode を挟まない。
-- **スワップ直後の preflight 競合 (2026-11-08)**: llama-swap は旧プロセスの終了を待ってから次を起動するが、旧プロセスの wired 70GB がカーネルに戻りきる前に新プロセスが空きを読むと 74〜77GB しか見えず、閾値 (重み + 約 7GB) を割って起動を拒否する (26.11.2 更新直後に本命⇄無検閲の切替で成否が揺れた。アイドル時の判定は約 99GB)。mlx-serve 自身の解放待ちは同一プロセス内のアンロードにしか効かないので、config.yaml の macro `settle` (`/bin/sh -c 'sleep 3; exec "$0" "$@"'`) を両 cmd の先頭に挟んでいる。対策後は 5 連続スワップがすべて成功し、判定は 99GB 台。
-- 更新: `run_onchange_after_install-mlx-serve.sh` の version / sha256 を書き換えて apply → kickstart。旧 version は `~/.local/opt/mlx-serve/` に残る。
-- 過去の経緯 (27B 世代、vllm-mlx、量子化選定、llama.cpp の Homebrew 問題) は `llm-benchmarks.md` と `llmweekly20260827.md`、および 2026-09-05 以前の `config.yaml` (jj 履歴) を参照。
+- 確認: `curl -s 127.0.0.1:8080/health`、`curl -s 127.0.0.1:8080/v1/models`、`paseo provider ls`、`paseo daemon status`、`tailscale serve status`。
+- 再起動: `launchctl kickstart -k gui/$UID/local.mlx-serve` / `launchctl kickstart -k gui/$UID/local.paseo`。
+  plist を変えたら `launchctl bootout gui/$UID/<label>; launchctl bootstrap gui/$UID ~/Library/LaunchAgents/<label>.plist`。
+- 更新:
+  - mlx-serve: `run_onchange_after_install-mlx-serve.sh` の version / sha256 を書き換え → `chezmoi apply ~/install-mlx-serve.sh` → kickstart。
+  - omp: `brew upgrade omp`。
+  - Paseo: `run_onchange_after_install-paseo.sh` の `PASEO_VERSION` を書き換え → `chezmoi apply ~/install-paseo.sh` → kickstart。
+- **モデルを替えるとき** (2 か所): `local.mlx-serve.plist` の `--model` と `dot_omp/private_agent/models.yml` / `config.yml` の id。
+  thinking の段階 (`efforts`) はチャットテンプレートに合わせる (Qwen4: low / high / xhigh、Glimmer: low / medium / high / xhigh)。
+- **並列リクエスト**: mlx-serve は decode を束ねられるが、prefill 中は他の全リクエストが止まる (2026-09-06 調査。77k prefill 中の短文は
+  最初のトークンまで 127 秒待った)。1 本あたりの decode は並列数で割られる (1 本 50 / 3 本 27 / 6 本 18 tok/s、当時)。
+  `--timeout 0` は行列待ちを「遅い」に留めるため、prefix cache 12GB は 100k 級の文脈を再 prefill しないため
+  (既定 2GB では 65k〜82k トークンで頭打ちだった)。`--prefill-chunk` を下げてもチャンクの境目で decode を挟まない。
+- `reasoning_effort` は思考を打ち切らない (26.11.2 から)。上限は `--reasoning-budget` (未設定) と `max_tokens` だけ。
+  思考が長すぎるなら plist に `--reasoning-budget N` を足すか、omp の thinking を下げる。
+
+## 旧構成 (2026-08-27 〜 2026-12-21)
+
+- 入口は llama-swap (127.0.0.1:8080、tailscale serve 443 で tailnet に公開) で、`qwen38-flash-next` (ddalcu 4bit) と
+  `qwen38-flash-next-uncensored` (AinsleyMarkov、Hermes 既定) を排他スワップしていた。上流は 2026-09-05 から mlx-serve
+  (それ以前は llama.cpp、`mlxserve-ab-20260905.md`)。
+- 消費側は Hermes Agent (gateway / dashboard 9119 / cron)、DeepSeekHarness (dsh web 8443)、opencode、Qwen Code Web Shell (4170、caddy で Host 書き換え)。
+- 別系統で pi (pi-coding-agent) + Ollama.app も入っていた (Ollama にモデルは無かった)。
+- 2026-12-21 に上記すべてと vllm-mlx・llama.cpp バイナリ、各ツールのデータ (`~/.hermes`、`~/.qwen`、`~/.dsh`、`~/.pi`、`~/.ollama`) を撤去した。
+  設定は jj 履歴 (`dot_config/llama-swap/config.yaml`、`dot_pi/` ほか) に残っている。`/usr/local/bin/ollama` (root 所有のリンク) だけ切れたまま残っている。
+- 同日、採用モデル以外のパック (ddalcu 本命 4bit、ARC4NUM 無検閲、K2-Horizon、評価用の Qwen4 / Glimmer 一式) をローカルから削除した。
+  ddalcu と ARC4NUM は NAS にある (ddalcu は HF から消えており NAS が唯一の取得元)。
+- 過去の経緯 (27B 世代、量子化選定、llama.cpp の Homebrew 問題) は `llm-benchmarks.md` と `llmweekly20260827.md`。
