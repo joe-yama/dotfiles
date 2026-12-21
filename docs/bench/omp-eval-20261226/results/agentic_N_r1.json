@@ -1,0 +1,218 @@
+{
+ "arm": "N",
+ "model": "mjsxi/NemoChonk-Nano-MXFP4-MLX-Serve-8bit-Abliterated",
+ "round": "1",
+ "thinking": "max",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 190.0,
+   "model_s": 188.9,
+   "bash_s": 1.0,
+   "length_stops": 0,
+   "assistant_msgs": 8,
+   "tool_calls": 21,
+   "output_tokens": 9911,
+   "reasoning_tokens": 7820,
+   "sum_ttft_s": 20.7,
+   "max_context": 23435,
+   "decode_tok_s_overall": 58.9,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Fixed the `inventory` package without modifying the existing tests.\n\n### Changes\n- **`inventory/parser.py`**\n  - Replaced the broken quote handling with Python’s CSV parser.\n  - Preserves final and trailing empty fields.\n  - Correctly handles quoted commas and doubled quotes.\n  - Corrected date construction to use year, month, day in the proper order.\n- **`inventory/report.py`**\n  - Accumulates revenue across multiple orders for the same SKU instead of overwriting it.\n  - Sorts `top_skus` by revenue descending.\n- Added **`tests/test_inventory_regressions.py`** covering previously masked parser"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 185.1,
+   "model_s": 183.5,
+   "bash_s": 1.3,
+   "length_stops": 0,
+   "assistant_msgs": 8,
+   "tool_calls": 18,
+   "output_tokens": 11234,
+   "reasoning_tokens": 8340,
+   "sum_ttft_s": 8.8,
+   "max_context": 23553,
+   "decode_tok_s_overall": 64.3,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 10,
+    "failed": 0,
+    "line": "10 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 69 +++++++++++++++++++++++++++++++++++++++++++++++++++-\n 1 file changed, 68 insertions(+), 1 deletion(-)",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented the new `inventory report` options.\n\n### Changes\n- Added `--format {text,json}`, defaulting to `text`.\n- Added `--since YYYY-MM-DD`, retaining orders where `order.date >= since`.\n- Filtering occurs before aggregation, so order count, revenue, and `top` all use the filtered orders.\n- JSON output has the required structure and honours `--top`:\n  ```json\n  {\"orders\": 4, \"revenue\": 44.75, \"top\": [{\"sku\": \"A-1\", \"revenue\": 21.0}, {\"sku\": \"B-7\", \"revenue\": 20.0}]}\n  ```\n- Empty results produce `\"revenue\": 0.0` and `\"top\": []`.\n- Left the existing text renderer unchanged.\n- Added CLI test"
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 94.6,
+   "model_s": 93.8,
+   "bash_s": 0.5,
+   "length_stops": 0,
+   "assistant_msgs": 6,
+   "tool_calls": 17,
+   "output_tokens": 5593,
+   "reasoning_tokens": 4308,
+   "sum_ttft_s": 7.2,
+   "max_context": 17354,
+   "decode_tok_s_overall": 64.6,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 35 ++++++++++++++++++++++++++++++++++-\n 1 file changed, 34 insertions(+), 1 deletion(-)",
+   "final_ja_ratio": 0.37,
+   "final_text_head": "実装しました。\n\n- `inventory/report.py`\n  - `monthly_revenue(orders)` を追加し、注文日を `YYYY-MM` で集計して、売上合計（`float`）を月昇順の `dict` で返すようにしました。\n  - 注文が無い場合は `{}` を返します。\n  - `render_text` の既存出力はそのままに、末尾へ `monthly:` セクションと `  YYYY-MM 金額` 形式の行（小数点以下2桁）を追加しました。\n\n- `tests/test_report.py`\n  - 逆順の注文データでも月が昇順になること\n  - 空の注文リスト\n  - `render_text` の出力全文と書式\n  をテストに追加しました。\n\n確認結果: `python -m pytest -q` → **8 passed**。CLI の出力も確認済みです。"
+  },
+  "t4_bughunt": {
+   "rc": 0,
+   "wall_s": 830.9,
+   "model_s": 829.0,
+   "bash_s": 2.0,
+   "length_stops": 0,
+   "assistant_msgs": 16,
+   "tool_calls": 28,
+   "output_tokens": 44463,
+   "reasoning_tokens": 37305,
+   "sum_ttft_s": 19.9,
+   "max_context": 60591,
+   "decode_tok_s_overall": 55.0,
+   "hidden": {
+    "passed": 19,
+    "failed": 0,
+    "line": "19 passed in 0.02s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 22,
+    "failed": 0,
+    "line": "22 passed in 0.02s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented the docstring specifications across `taskq` without changing the public API or modifying existing tests.\n\n### Fixes\n- **Backoff:** corrected the attempt exponent so the first wait is `base`, subsequent waits multiply correctly, and `cap` still applies.\n- **StableQueue:** `len()` now counts only live entries; reprioritisation preserves the original push sequence and FIFO ordering.\n- **Graph:** run order now selects one task at a time, cycle errors exclude non-cycle prefixes, and `dependents()` returns all transitive dependents in insertion order.\n- **Journal:** CRCs are exactly eigh"
+  },
+  "t5_cronx": {
+   "rc": 0,
+   "wall_s": 1635.5,
+   "model_s": 1633.5,
+   "bash_s": 1.8,
+   "length_stops": 0,
+   "assistant_msgs": 15,
+   "tool_calls": 23,
+   "output_tokens": 77267,
+   "reasoning_tokens": 68611,
+   "sum_ttft_s": 15.2,
+   "max_context": 87781,
+   "decode_tok_s_overall": 47.7,
+   "hidden": {
+    "passed": 53,
+    "failed": 0,
+    "line": "53 passed in 0.04s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 42,
+    "failed": 0,
+    "line": "42 passed in 0.03s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented `next_run` in `cronx/__init__.py` using only the Python standard library.\n\n- Added complete expression parsing and validation, including names, wrapping ranges, steps, `L`, `W`, `LW`, `d#k`, and `dL`.\n- Implemented the specified DOM/DOW AND/OR rules.\n- Added strict instant-based scheduling with a 10-year limit and preservation of `after.tzinfo`.\n- Handled DST gaps by firing once at the gap end and repeated wall times using only their first occurrence.\n- Added `tests/test_next_run.py`; existing tests were not modified.\n\nVerification after the final edit:\n\n```text\npython -m pytest -q"
+  },
+  "t6_ja_resv": {
+   "rc": 0,
+   "wall_s": 872.6,
+   "model_s": 868.5,
+   "bash_s": 3.8,
+   "length_stops": 0,
+   "assistant_msgs": 9,
+   "tool_calls": 15,
+   "output_tokens": 45413,
+   "reasoning_tokens": 40051,
+   "sum_ttft_s": 6.4,
+   "max_context": 54172,
+   "decode_tok_s_overall": 52.7,
+   "hidden": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 1.34s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 7,
+    "failed": 0,
+    "line": "7 passed in 0.03s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.52,
+   "final_text_head": "実装しました。既存テストは変更せず、標準ライブラリのみで実装しています。\n\n- **`allocate` の高速化**\n  - 優先度降順・同優先度は入力順という旧実装の処理順を、安定ソートでそのまま再現。\n  - 各室を「正の時間幅の予約」と「長さ0の予約」に分けた2つの開始時刻索引を持たせ、二分探索で重なりを判定。\n  - 長さ0の予約も `overlaps` の厳密な不等式どおりに判定するため、室内の全予約を走査する必要がなくなりました。\n  - rooms が0件・負数の場合や、重複ID・終了時刻異常の `ValueError` の判定順も旧実装どおりです。\n\n- **`Allocation.cancel(request_id)`**\n  - 割り当て済み予約を取り消し、待ちリストを先頭から順に再判定して、入った順に新しい ID を返します。\n  - 待ちリストの予約だけを取り消した場合は、そこから外すだけで `[]` を返します。\n  - どちらも無い ID は `KeyError`。\n  - cancel 前に「待ちリストの全予約はどの室にも入れない」という不変条件を利用し、空いた室と取り消した予約に重なる候補だけを再判定することで、100 回でも全待ちリスト×全室の探索を繰り返しません。\n\n- **テスト**\n  - 旧アルゴリズムをそのまま oracle にしたラン"
+  }
+ }
+}

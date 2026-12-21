@@ -1,0 +1,222 @@
+{
+ "arm": "F",
+ "model": "AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw",
+ "round": "1",
+ "thinking": "xhigh",
+ "tasks": {
+  "t5_cronx": {
+   "rc": 0,
+   "wall_s": 1647.8,
+   "assistant_msgs": 22,
+   "tool_calls": 21,
+   "output_tokens": 103670,
+   "reasoning_tokens": 92709,
+   "sum_ttft_s": 19.6,
+   "max_context": 53167,
+   "decode_tok_s_overall": 75.2,
+   "hidden": {
+    "passed": 53,
+    "failed": 0,
+    "line": "53 passed in 0.05s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 56,
+    "failed": 0,
+    "line": "56 passed in 0.06s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Done. `next_run` is implemented in `cronx/__init__.py` using only the standard library (`math`, `re`, `calendar`, `datetime`), with 52 new spec-conformance tests in `tests/test_spec_rules.py`.\n\n**Implementation notes**\n\n- **Parsing**: five whitespace-separated fields; comma lists; `*`, values, ranges (wrap-around everywhere except day of month, where wrapping raises), `*/n`, `a-b/n` stepped over the ordered (possibly wrapped) enumeration, and `a/n` as `a-max/n` (max 6 for day of week). Month/day names are case-insensitive everywhere a number is allowed, never as a step. Day-of-month specials `",
+   "model_s": 1565.2,
+   "bash_s": 82.0,
+   "bash_calls": 8,
+   "length_stops": 2,
+   "note": "試走分。シェル 1 回ごとに約 10 秒の余計な待ちを含むので wall_s は使わず model_s で比べる"
+  },
+  "t6_ja_resv": {
+   "rc": 0,
+   "wall_s": 601.2,
+   "assistant_msgs": 20,
+   "tool_calls": 22,
+   "output_tokens": 34281,
+   "reasoning_tokens": 25273,
+   "sum_ttft_s": 17.1,
+   "max_context": 46289,
+   "decode_tok_s_overall": 69.8,
+   "hidden": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 1.24s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 37,
+    "failed": 0,
+    "line": "37 passed in 1.33s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.5,
+   "final_text_head": "完了です。`python -m pytest -q` → **37 passed (1.31s)**、既存テスト(`tests/test_allocator.py`)は未変更、標準ライブラリのみ使用です。\n\n## 変更内容\n\n### 1. `allocate` の高速化 (`resv/allocator.py`)\n元のコードの遅い点は 2 つで、どちらも結果を変えずに置き換えました。\n\n- **選択の O(n²)**: `while pending:` で毎回 `pending` を線形走査して最高優先度を取り出し、`list.remove`(O(n)) していたのを、**安定ソート** `sorted(requests, key=lambda r: -r.priority)` に置換。「優先度順、同順位は出現順」の処理順序は元の実装と厳密に同一です。\n- **各部屋の重複判定の線形走査**: 各部屋の予約を `(開始, 終了)` タプルの**昇順リスト**として保持。同一部屋の予約は互いに重ならないため開始順＝終了順の並びになる性質を使い、`[start, end)` の重複判定は「`end` 未満の開始を持つ最後の予約の終了時刻 1 点と比較」(二分探索) で済みます。挿入は `insort` で 1 件 O(log n)。加えて「空の部屋は必ず入れる」ので部屋走査をそこで打ち",
+   "model_s": 507.9,
+   "bash_s": 114.7,
+   "bash_calls": 10,
+   "length_stops": 0,
+   "note": "試走分。シェル 1 回ごとに約 10 秒の余計な待ちを含むので wall_s は使わず model_s で比べる"
+  },
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 59.2,
+   "model_s": 57.8,
+   "bash_s": 1.0,
+   "length_stops": 0,
+   "assistant_msgs": 7,
+   "tool_calls": 12,
+   "output_tokens": 2707,
+   "reasoning_tokens": 1224,
+   "sum_ttft_s": 23.6,
+   "max_context": 14398,
+   "decode_tok_s_overall": 79.0,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All fixed. Five bugs, in two files:\n\n**`inventory/parser.py`**\n1. `split_line` never appended the last field (`cur` was dropped after the loop) — every row lost its `date` column, causing the `KeyError: 'date'`.\n2. `split_line` handled quotes by blind toggling, so a doubled quote `\"\"` inside a quoted field closed and immediately reopened quoting, dropping the literal `\"` and mis-splitting on following commas. Replaced with a proper CSV state machine: inside quotes, `\"\"` yields one literal `\"`; a lone `\"` closes the field.\n3. `parse` constructed `date(y, d, m)` — month and day swapped (and a `V"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 114.3,
+   "model_s": 112.2,
+   "bash_s": 2.0,
+   "length_stops": 0,
+   "assistant_msgs": 13,
+   "tool_calls": 18,
+   "output_tokens": 8032,
+   "reasoning_tokens": 3541,
+   "sum_ttft_s": 14.6,
+   "max_context": 21975,
+   "decode_tok_s_overall": 82.3,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 25,
+    "failed": 0,
+    "line": "25 passed in 0.02s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 37 ++++++++++++++++++++++++++++++++++++-\n 1 file changed, 36 insertions(+), 1 deletion(-)",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Done. All 25 tests pass (`python -m pytest -q`), and text output is byte-identical to the pre-change baseline (same sha1 for default and explicit `--format text`).\n\n**`inventory/report.py`**\n- `filter_since(orders, since)` — keeps `o.date >= since` (inclusive).\n- `render_json(orders, n)` — `json.dumps` of `{\"orders\", \"revenue\", \"top\": [{\"sku\", \"revenue\"}…]}` + trailing newline; `revenue` is summed with a `0.0` start so it stays a float even when the filter drops every order (`0` vs `0.0` in JSON).\n\n**`inventory/__main__.py`**\n- `--format {json,text}` (default `text`, choices taken from a `REND"
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 48.1,
+   "model_s": 46.9,
+   "bash_s": 0.9,
+   "length_stops": 0,
+   "assistant_msgs": 11,
+   "tool_calls": 15,
+   "output_tokens": 3411,
+   "reasoning_tokens": 1465,
+   "sum_ttft_s": 10.0,
+   "max_context": 15701,
+   "decode_tok_s_overall": 92.3,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 25 +++++++++++++++++++++++--\n 1 file changed, 23 insertions(+), 2 deletions(-)",
+   "final_ja_ratio": 0.28,
+   "final_text_head": "完了しました。`python -m pytest -q` → **9 passed**、CLI 実走でも期待どおりの出力を確認済みです。\n\n## 変更内容\n\n**`inventory/report.py`**\n- `monthly_revenue(orders)` を追加:各注文の `date` から `\"YYYY-MM\"` キーを作り `defaultdict(float)` に `o.total` を積上げ、キーの昇順で再構築した dict を返します(注文なしなら `{}`)。\n- `render_text` の末尾に `monthly:` セクションを追加:`monthly_revenue()` の結果を `  YYYY-MM 金額`(インデント半角2スペース、金額は `:.2f`)で1行ずつ出力。既存の `orders:` / `revenue:` / `top:` 行はそのままです。\n\n**`tests/test_report.py`**\n- `test_monthly_revenue`:サンプル CSV の月別集計値(`2026-01: 7.0, 2026-02: 34.0, 2026-03: 3.75`)を検証。\n- `test_monthly_revenue_empty`:注文なしで `{}` になること。\n- `test_monthly_revenue_sort"
+  },
+  "t4_bughunt": {
+   "rc": 0,
+   "wall_s": 520.1,
+   "model_s": 518.8,
+   "bash_s": 1.0,
+   "length_stops": 0,
+   "assistant_msgs": 14,
+   "tool_calls": 20,
+   "output_tokens": 33273,
+   "reasoning_tokens": 28400,
+   "sum_ttft_s": 14.8,
+   "max_context": 46533,
+   "decode_tok_s_overall": 66.0,
+   "hidden": {
+    "passed": 19,
+    "failed": 0,
+    "line": "19 passed in 0.02s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 27,
+    "failed": 0,
+    "line": "27 passed in 0.02s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All 27 tests pass (8 original + 19 new). Every module deviated from its docstring; here's what I found and fixed:\n\n## Deviations fixed\n\n**`taskq/heap.py`**\n- `len()` counted stale tombstone entries (removed/reprioritised) instead of \"entries that can still be popped\" → now counts `self._entries`.\n- `reprioritise()` removed and re-pushed, giving the entry a *new* sequence number, so it lost \"its original place in the push order\" → now it keeps the original `seq` and just swaps the heap entry.\n\n**`taskq/backoff.py`**\n- `delay(1)` returned `base * factor` instead of `base` (attempts are 1-based) "
+  }
+ }
+}

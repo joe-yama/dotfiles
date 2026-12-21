@@ -1,0 +1,39 @@
+providers:
+  local:
+    baseUrl: http://127.0.0.1:11234/v1
+    api: openai-completions
+    apiKey: evalkey
+    compat:
+      supportsDeveloperRole: false
+      supportsReasoningEffort: true
+      maxTokensField: max_tokens
+      thinkingFormat: openai
+    models:
+      - id: AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw
+        name: Qwen3.8-Flash-Next Uncensored
+        contextWindow: 262144
+        maxTokens: 32768
+        reasoning: true
+        thinking: { mode: effort, efforts: [low, medium, xhigh] }
+        input: [text]
+      - id: mjsxi/NemoChonk-Nano-MXFP4-MLX-Serve-8bit-Abliterated
+        name: NemoChonk Nano Uncensored
+        contextWindow: 262144
+        maxTokens: 32768
+        reasoning: true
+        thinking: { mode: effort, efforts: [low, high, max] }
+        input: [text]
+      - id: Shiftedx/Muse-Glimmer-1.5-30B-Abliterated-QAD-INT4-Vision-MLX
+        name: Muse Glimmer 1.5 Uncensored
+        contextWindow: 262144
+        maxTokens: 32768
+        reasoning: true
+        thinking: { mode: effort, efforts: [low, medium, high, xhigh] }
+        input: [text]
+      - id: local-eval/Qwen3.8-Flash-Next-Uncensored-iQ-4.7bpw-PLE16
+        name: Qwen3.8-Flash-Next Uncensored PLE16
+        contextWindow: 262144
+        maxTokens: 32768
+        reasoning: true
+        thinking: { mode: effort, efforts: [low, medium, xhigh] }
+        input: [text]

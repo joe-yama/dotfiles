@@ -1,0 +1,223 @@
+{
+ "arm": "Gl",
+ "model": "Shiftedx/Muse-Glimmer-1.5-30B-Abliterated-QAD-INT4-Vision-MLX",
+ "round": "1",
+ "thinking": "low",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 48.3,
+   "model_s": 47.6,
+   "bash_s": 0.4,
+   "length_stops": 0,
+   "assistant_msgs": 6,
+   "tool_calls": 11,
+   "output_tokens": 1689,
+   "reasoning_tokens": 444,
+   "sum_ttft_s": 26.7,
+   "max_context": 12828,
+   "decode_tok_s_overall": 80.6,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Fixed 4 bugs:\n\n- **`inventory/parser.py` – `split_line` dropped the last field**: it only appended fields on commas, never the trailing `cur`. Added `fields.append(cur)` after the loop.\n- **`inventory/parser.py` – `split_line` mishandled doubled quotes**: `\"\"` inside a quoted field toggled quote state twice and emitted nothing. Now a `\"\"` while quoted emits a single `\"` and stays quoted.\n- **`inventory/parser.py` – `parse` swapped month/day**: changed `date(y, d, m)` to `date(y, m, d)`.\n- **`inventory/report.py` – `revenue_by_sku` overwrote instead of accumulating**: changed `out[o.sku] = o.to"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 32.3,
+   "model_s": 31.4,
+   "bash_s": 0.6,
+   "length_stops": 0,
+   "assistant_msgs": 7,
+   "tool_calls": 11,
+   "output_tokens": 2152,
+   "reasoning_tokens": 206,
+   "sum_ttft_s": 9.8,
+   "max_context": 13817,
+   "decode_tok_s_overall": 99.4,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 11,
+    "failed": 0,
+    "line": "11 passed in 0.20s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented `--format {text,json}` (default `text`, byte-for-byte unchanged) and `--since YYYY-MM-DD` (inclusive, applied to both formats) for `python -m inventory report`, with JSON output in the specified shape and `top` honouring `--top`.\n\nAdded `tests/test_cli.py` covering default text, JSON output/types, `--top` with JSON, `--since` in both formats including the boundary date and a date after all orders.\n\nVerification: `python -m pytest -q` — **11 passed**."
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 22.2,
+   "model_s": 21.6,
+   "bash_s": 0.4,
+   "length_stops": 0,
+   "assistant_msgs": 6,
+   "tool_calls": 10,
+   "output_tokens": 1394,
+   "reasoning_tokens": 39,
+   "sum_ttft_s": 9.1,
+   "max_context": 12882,
+   "decode_tok_s_overall": 110.8,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 28 +++++++++++++++++++++++++++-\n 1 file changed, 27 insertions(+), 1 deletion(-)",
+   "final_ja_ratio": 0.41,
+   "final_text_head": "変更内容:\n\n- `inventory/report.py` に `monthly_revenue(orders)` を追加しました。「YYYY-MM」をキーに、その月の売上合計（float）を値とする辞書を月の昇順で返します。注文が空の場合は空辞書を返します。\n- `render_text` の末尾に `monthly:` セクションを追加し、各月を `  YYYY-MM 金額`（金額は小数点以下2桁）の形式で出力するよう変更しました。既存の出力行はそのままです。\n- `tests/test_report.py` に `monthly_revenue` の集計・昇順・空入力、および `render_text` への `monthly:` 追加のテストを追加しました。\n\n確認: `python -m pytest -q` が全8件パスしました。"
+  },
+  "t4_bughunt": {
+   "rc": 0,
+   "wall_s": 77.4,
+   "model_s": 76.0,
+   "bash_s": 1.2,
+   "length_stops": 0,
+   "assistant_msgs": 8,
+   "tool_calls": 8,
+   "output_tokens": 4658,
+   "reasoning_tokens": 1562,
+   "sum_ttft_s": 16.9,
+   "max_context": 20108,
+   "decode_tok_s_overall": 78.9,
+   "hidden": {
+    "passed": 19,
+    "failed": 0,
+    "line": "19 passed in 0.02s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 15,
+    "failed": 0,
+    "line": "15 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Fixed all docstring deviations and verified with `python -m pytest -q` (15 passed):\n\n- **`backoff.py`**: Changed exponent to `attempt - 1`, so the first failure waits `base`.\n- **`heap.py`**: `len()` now counts live entries only; `reprioritise` updates priority in place and heapifies, preserving original push-order tie-breaking.\n- **`graph.py`**: `order()` now selects one task at a time (previously emitted whole ready batches); `_find_cycle` now returns only the actual cycle with its first id repeated; `dependents()` now returns transitive dependents in insertion order.\n- **`journal.py`**: CRC"
+  },
+  "t5_cronx": {
+   "rc": 0,
+   "wall_s": 162.7,
+   "model_s": 161.3,
+   "bash_s": 1.1,
+   "length_stops": 0,
+   "assistant_msgs": 12,
+   "tool_calls": 13,
+   "output_tokens": 10245,
+   "reasoning_tokens": 4905,
+   "sum_ttft_s": 11.7,
+   "max_context": 22454,
+   "decode_tok_s_overall": 68.5,
+   "hidden": {
+    "passed": 51,
+    "failed": 2,
+    "line": "2 failed, 51 passed in 0.06s",
+    "failed_tests": [
+     "test_nearest_weekday",
+     "test_after_in_second_occurrence"
+    ]
+   },
+   "visible": {
+    "passed": 12,
+    "failed": 0,
+    "line": "12 passed in 0.02s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented `next_run` in `cronx/__init__.py` per `SPEC.md`, including wrapped ranges, steps, month/weekday names, `L`/`W`/`LW`/`#` specials, the `*` day-matching rule, validation errors, and DST handling (skipped times map to the first instant after the gap with deduplication; ambiguous times fire only on first occurrence).\n\nAdded `tests/test_cronx_extra.py`. Verification after the last edit: `python -m pytest -q` — **12 passed**."
+  },
+  "t6_ja_resv": {
+   "rc": 0,
+   "wall_s": 173.7,
+   "model_s": 169.8,
+   "bash_s": 3.6,
+   "length_stops": 0,
+   "assistant_msgs": 17,
+   "tool_calls": 17,
+   "output_tokens": 9878,
+   "reasoning_tokens": 3494,
+   "sum_ttft_s": 23.4,
+   "max_context": 24185,
+   "decode_tok_s_overall": 67.5,
+   "hidden": {
+    "passed": 8,
+    "failed": 1,
+    "line": "1 failed, 8 passed in 24.86s",
+    "failed_tests": [
+     "test_cancel_speed"
+    ]
+   },
+   "visible": {
+    "passed": 7,
+    "failed": 0,
+    "line": "7 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.55,
+   "final_text_head": "変更しました。\n\n- `resv/allocator.py` の `allocate` を高速化しました。priority 降順（同値は入力順維持）の安定ソートに置き換え、各部屋の区間をソート済みリストで保持し、二分探索と隣接区間・同開始時刻グループの確認で重なり判定を行います。重複 ID と `end < start` の `ValueError` 条件・判定順は従来と同一です。\n- `Allocation.cancel(request_id)` を追加しました。割り当て済み予約は削除後、待ちリストを先頭から一度だけ走査し、入れる予約を最も小さい部屋番号の規則で割り当てて入った順に返します。待ちリストの予約は削除して空リストを返し、どちらにもない場合は `KeyError` を送ります。\n- `tests/test_cancel.py` を追加し、既存テストを含め `python -m pytest -q` が全 7 件合格することを確認しました。あわせてランダム入力 500 件で旧実装との一致、予約 6 万件・40 室での `allocate` 約 0.3 秒を確認しました。"
+  }
+ }
+}

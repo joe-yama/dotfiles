@@ -1,0 +1,218 @@
+{
+ "arm": "Nl",
+ "model": "mjsxi/NemoChonk-Nano-MXFP4-MLX-Serve-8bit-Abliterated",
+ "round": "2",
+ "thinking": "low",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 71.1,
+   "model_s": 69.9,
+   "bash_s": 0.9,
+   "length_stops": 0,
+   "assistant_msgs": 7,
+   "tool_calls": 21,
+   "output_tokens": 3829,
+   "reasoning_tokens": 2127,
+   "sum_ttft_s": 16.6,
+   "max_context": 18320,
+   "decode_tok_s_overall": 71.9,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Fixed all identified bugs without modifying tests:\n\n- **`inventory/parser.py`**\n  - Preserves the final field, including trailing empty fields.\n  - Correctly parses quoted commas and doubled quotes.\n  - Preserves literal quotes in unquoted fields.\n  - Corrected date construction from `date(y, d, m)` to `date(y, m, d)`.\n\n- **`inventory/report.py`**\n  - Accumulates revenue for repeated SKUs instead of overwriting it.\n  - Sorts `top_skus` by revenue descending.\n\nVerification after the final edits:\n\n- `python -m pytest -q` → **5 passed**\n- Additional edge-case assertions for parsing, dates, aggreg"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 50.1,
+   "model_s": 49.5,
+   "bash_s": 0.4,
+   "length_stops": 0,
+   "assistant_msgs": 6,
+   "tool_calls": 17,
+   "output_tokens": 3415,
+   "reasoning_tokens": 1470,
+   "sum_ttft_s": 6.5,
+   "max_context": 16040,
+   "decode_tok_s_overall": 79.5,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 12,
+    "failed": 0,
+    "line": "12 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 59 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 59 insertions(+)",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented both report options:\n\n- `--format {text,json}`, defaulting to `text`; existing text rendering remains unchanged.\n- `--since YYYY-MM-DD`, with inclusive date filtering applied before either renderer.\n- JSON includes `orders`, floating-point `revenue`, and SKU revenue entries honoring `--top`.\n- Added CLI tests for exact text compatibility, JSON structure, filtering in both formats, `--top`, and invalid dates.\n\nVerification: `python -m pytest -q` — **12 passed**."
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 57.3,
+   "model_s": 56.7,
+   "bash_s": 0.4,
+   "length_stops": 0,
+   "assistant_msgs": 7,
+   "tool_calls": 20,
+   "output_tokens": 3436,
+   "reasoning_tokens": 2139,
+   "sum_ttft_s": 6.9,
+   "max_context": 15637,
+   "decode_tok_s_overall": 69.1,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 29 ++++++++++++++++++++++++++++-\n 1 file changed, 28 insertions(+), 1 deletion(-)",
+   "final_ja_ratio": 0.39,
+   "final_text_head": "実装しました。\n\n- `inventory/report.py`\n  - `monthly_revenue(orders)` を追加し、注文を月別に集計して `YYYY-MM` 昇順の `dict` を返すようにしました。注文がない場合は `{}` を返します。\n  - `render_text` の末尾に `monthly:` セクションを追加し、各月を `  YYYY-MM 金額`（小数点以下2桁）で出力します。既存の出力行は変更していません。\n- `tests/test_report.py`\n  - 月の昇順ソート、同月内の合算、空の注文、テキスト出力形式のテストを追加しました。\n\n検証結果: `python -m pytest -q` で **8 passed** です。"
+  },
+  "t4_bughunt": {
+   "rc": 0,
+   "wall_s": 343.4,
+   "model_s": 342.3,
+   "bash_s": 0.8,
+   "length_stops": 0,
+   "assistant_msgs": 7,
+   "tool_calls": 19,
+   "output_tokens": 17556,
+   "reasoning_tokens": 14291,
+   "sum_ttft_s": 11.0,
+   "max_context": 32808,
+   "decode_tok_s_overall": 53.0,
+   "hidden": {
+    "passed": 19,
+    "failed": 0,
+    "line": "19 passed in 0.02s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 19,
+    "failed": 0,
+    "line": "19 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented all docstring contract fixes while preserving the public API and existing tests.\n\n- **Backoff/runner:** corrected retry delay numbering, maximum-attempt termination, earliest retry time jumps, and transitive dependent skipping.\n- **Graph:** fixed topological ordering, cycle reporting, and transitive dependents.\n- **Queue:** fixed active-entry length and priority updates that preserve push order.\n- **Token bucket:** made time monotonic, `wait_time` pure, and oversized requests return `None`.\n- **Journal:** enforced eight-digit CRCs and correct handling of torn, empty, and malformed "
+  },
+  "t5_cronx": {
+   "rc": 0,
+   "wall_s": 829.3,
+   "model_s": 826.3,
+   "bash_s": 2.7,
+   "length_stops": 0,
+   "assistant_msgs": 18,
+   "tool_calls": 25,
+   "output_tokens": 38176,
+   "reasoning_tokens": 29480,
+   "sum_ttft_s": 19.5,
+   "max_context": 55079,
+   "decode_tok_s_overall": 47.3,
+   "hidden": {
+    "passed": 53,
+    "failed": 0,
+    "line": "53 passed in 0.05s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 35,
+    "failed": 0,
+    "line": "35 passed in 0.04s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented `cronx.next_run` using only the Python standard library.\n\n### Included\n- Full five-field parsing with names, lists, wrapping ranges, and steps.\n- `L`, `L-n`, `nW`, `LW`, `d#k`, and `dL` rules.\n- Correct DOM/DOW AND/OR behavior based on fields beginning with `*`.\n- Validation for malformed expressions and naive `after` values.\n- Ten-year search cutoff and `None` for impossible schedules.\n- DST handling:\n  - Skipped times fire at the end of the gap.\n  - Duplicate gap/regular candidates fire once.\n  - Repeated times fire only at their first instant.\n  - Strictly-later comparisons use "
+  },
+  "t6_ja_resv": {
+   "rc": 0,
+   "wall_s": 344.5,
+   "model_s": 342.0,
+   "bash_s": 2.3,
+   "length_stops": 0,
+   "assistant_msgs": 9,
+   "tool_calls": 15,
+   "output_tokens": 16971,
+   "reasoning_tokens": 13616,
+   "sum_ttft_s": 8.3,
+   "max_context": 29114,
+   "decode_tok_s_overall": 50.9,
+   "hidden": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 2.03s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 6,
+    "failed": 0,
+    "line": "6 passed in 0.80s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.5,
+   "final_text_head": "実装しました。\n\n- **`allocate` の高速化**\n  - 優先度は安定ソートで処理し、同優先度の入力順を維持。\n  - 各部屋の予約を時刻順にインデックス化し、衝突判定を全件走査ではなく二分探索で行う構成に変更。\n  - ゼロ長予約、隣接予約、部屋番号の優先順、待ちリスト順も既存実装と一致するようにしました。\n  - 重複 ID・終了時刻が開始時刻より前の `ValueError` 条件も維持。\n\n- **`Allocation.cancel(request_id)` を追加**\n  - 割当済み予約を取り消し、待ちリストを先頭から順に再割当。\n  - 新規割当 ID を入れた順に返す。\n  - 待ちリスト予約の取消は削除のみで `[]` を返す。\n  - 不明な ID は `KeyError`。\n\n- **テスト追加**\n  - 元アルゴリズムとのランダム差分テスト\n  - cancel の順序・例外・再割当テスト\n  - **予約 60,000件・40室での `allocate` と 100回 cancel の性能テスト**\n\n既存テストは変更していません。  \n`python -m pytest -q` → **6 passed**。"
+  }
+ }
+}

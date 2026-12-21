@@ -1,0 +1,43 @@
+{
+ "arm": "Tm",
+ "model": "local-eval/Qwen3.8-Flash-Next-Uncensored-iQ-4.7bpw-PLE16",
+ "round": "2",
+ "thinking": "medium",
+ "tasks": {
+  "t4_bughunt": {
+   "rc": 0,
+   "wall_s": 360.4,
+   "model_s": 357.9,
+   "bash_s": 1.4,
+   "length_stops": 0,
+   "assistant_msgs": 13,
+   "tool_calls": 18,
+   "output_tokens": 22135,
+   "reasoning_tokens": 15877,
+   "sum_ttft_s": 33.6,
+   "max_context": 35741,
+   "decode_tok_s_overall": 68.3,
+   "hidden": {
+    "passed": 19,
+    "failed": 0,
+    "line": "19 passed in 0.02s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 31,
+    "failed": 0,
+    "line": "31 passed in 0.02s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All 31 tests pass (8 original + 23 new). Every module now matches its docstring. Here's what was deviating and what I fixed:\n\n**`heap.py`** — 2 bugs\n- `__len__` counted tombstones in the heap instead of poppable entries → now returns `len(self._entries)`.\n- `reprioritise` deleted and re-pushed, assigning a fresh sequence number, so a reprioritised entry lost \"its original place in the push order\" → now re-inserts with the original `seq`.\n\n**`backoff.py`** — 1 bug\n- `delay(1)` returned `base * factor` (\"the first failure waits `base` seconds\", attempts numbered from 1) → exponent is now `attemp"
+  }
+ }
+}

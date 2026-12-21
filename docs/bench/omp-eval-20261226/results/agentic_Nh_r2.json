@@ -1,0 +1,218 @@
+{
+ "arm": "Nh",
+ "model": "mjsxi/NemoChonk-Nano-MXFP4-MLX-Serve-8bit-Abliterated",
+ "round": "2",
+ "thinking": "high",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 120.9,
+   "model_s": 119.3,
+   "bash_s": 1.4,
+   "length_stops": 0,
+   "assistant_msgs": 8,
+   "tool_calls": 25,
+   "output_tokens": 6404,
+   "reasoning_tokens": 4645,
+   "sum_ttft_s": 20.4,
+   "max_context": 20874,
+   "decode_tok_s_overall": 64.8,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Fixed all identified bugs in the `inventory` package without modifying the tests.\n\n### Changes\n\n- **`inventory/parser.py`**\n  - Replaced the broken CSV splitting logic with Python’s standard `csv.reader`.\n  - Correctly handles:\n    - Commas inside quoted fields\n    - Doubled quotes (`\"\"`) as literal quotes\n    - Final fields and trailing/consecutive empty fields\n  - Corrected date construction from `date(y, d, m)` to `date(y, m, d)`.\n\n- **`inventory/report.py`**\n  - `revenue_by_sku` now accumulates revenue for repeated SKUs instead of overwriting earlier orders.\n  - `top_skus` now sorts revenu"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 120.9,
+   "model_s": 119.9,
+   "bash_s": 1.0,
+   "length_stops": 0,
+   "assistant_msgs": 8,
+   "tool_calls": 24,
+   "output_tokens": 7883,
+   "reasoning_tokens": 5246,
+   "sum_ttft_s": 9.0,
+   "max_context": 21387,
+   "decode_tok_s_overall": 71.1,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 64 +++++++++++++++++++++++++++++++++++++++++++++++++++-\n 1 file changed, 63 insertions(+), 1 deletion(-)",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented the new `inventory report` options.\n\n### Changes\n- Added `--format {text,json}` with `text` as the default.\n- Added `--since YYYY-MM-DD`, filtering inclusively (`order.date >= since`) before aggregation for both formats.\n- Added JSON output with:\n  - `orders`: filtered order count\n  - `revenue`: total revenue as a float\n  - `top`: SKU/revenue entries honoring `--top` and existing revenue/SKU ordering\n- Kept the existing text renderer unchanged.\n- Added tests covering:\n  - Exact legacy text output\n  - Explicit `--format text`\n  - JSON structure and `--top`\n  - Inclusive `--since` fi"
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 53.2,
+   "model_s": 52.5,
+   "bash_s": 0.5,
+   "length_stops": 0,
+   "assistant_msgs": 6,
+   "tool_calls": 15,
+   "output_tokens": 3208,
+   "reasoning_tokens": 1969,
+   "sum_ttft_s": 6.7,
+   "max_context": 15143,
+   "decode_tok_s_overall": 70.0,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 34 +++++++++++++++++++++++++++++++++-\n 1 file changed, 33 insertions(+), 1 deletion(-)",
+   "final_ja_ratio": 0.46,
+   "final_text_head": "変更内容を日本語で簡潔に説明します。\n\n- `inventory/report.py` に `monthly_revenue(orders)` を追加しました。注文を `YYYY-MM` 単位で集計し、売上合計を `float` の値、月を昇順にした `dict` で返します。注文がない場合は `{}` を返します。\n- `render_text` の末尾に `monthly:` セクションを追加しました。各行は `  YYYY-MM 金額` の形式で、金額は小数点以下2桁です。既存の出力行はそのまま残しています。\n- 月次集計の合計・並び順、空の注文、テキスト出力の完全一致をテストで検証しました。\n\n検証: `python -m pytest -q` → **8 passed**"
+  },
+  "t4_bughunt": {
+   "rc": 0,
+   "wall_s": 726.3,
+   "model_s": 724.0,
+   "bash_s": 2.0,
+   "length_stops": 0,
+   "assistant_msgs": 13,
+   "tool_calls": 25,
+   "output_tokens": 38013,
+   "reasoning_tokens": 31778,
+   "sum_ttft_s": 16.6,
+   "max_context": 55357,
+   "decode_tok_s_overall": 53.7,
+   "hidden": {
+    "passed": 19,
+    "failed": 0,
+    "line": "19 passed in 0.02s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 25,
+    "failed": 0,
+    "line": "25 passed in 0.02s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented the docstring specification across `taskq` and added `tests/test_docstrings.py`.\n\n### Fixes\n\n- **Backoff:** first failure waits `base`; subsequent delays multiply correctly and respect `cap`.\n- **Graph:** selects one ready task at a time, reports only the actual cycle, and returns direct and transitive dependents in insertion order.\n- **Priority queue:** `len()` counts active entries; reprioritisation preserves original push order.\n- **Journal:** writes zero-padded eight-digit CRCs; replay stops at torn writes, empty lines, malformed JSON, invalid UTF-8, UTF-16, and UTF-32 payloads"
+  },
+  "t5_cronx": {
+   "rc": 0,
+   "wall_s": 1235.6,
+   "model_s": 1233.4,
+   "bash_s": 1.9,
+   "length_stops": 0,
+   "assistant_msgs": 20,
+   "tool_calls": 28,
+   "output_tokens": 57290,
+   "reasoning_tokens": 46812,
+   "sum_ttft_s": 17.2,
+   "max_context": 70949,
+   "decode_tok_s_overall": 47.1,
+   "hidden": {
+    "passed": 53,
+    "failed": 0,
+    "line": "53 passed in 0.04s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 64,
+    "failed": 0,
+    "line": "64 passed in 0.04s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Implemented `cronx.next_run` according to `SPEC.md`, including:\n\n- Full parsing and validation of numeric, named, ranged, wrapped, stepped, and list expressions.\n- DOM/DOW special items: `L`, `L-n`, `nW`, `LW`, `d#k`, and `dL`.\n- Correct DOM/DOW AND/OR semantics.\n- Ten-year search limit and strict instant-based comparison.\n- DST handling for skipped times, duplicate instants, and repeated wall-clock times.\n- Preservation of the input `tzinfo` with zero seconds and microseconds.\n\nAdded comprehensive tests in `tests/test_cronx_additional.py`; existing tests were not modified.\n\nVerification: `pyt"
+  },
+  "t6_ja_resv": {
+   "rc": 0,
+   "wall_s": 548.0,
+   "model_s": 542.8,
+   "bash_s": 5.0,
+   "length_stops": 0,
+   "assistant_msgs": 11,
+   "tool_calls": 17,
+   "output_tokens": 32693,
+   "reasoning_tokens": 23796,
+   "sum_ttft_s": 10.5,
+   "max_context": 44393,
+   "decode_tok_s_overall": 61.4,
+   "hidden": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 1.02s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.90s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.53,
+   "final_text_head": "実装を追加・高速化しました。既存テストは変更していません。\n\n- **`allocate` の高速化**\n  - 優先度順への stable sort で、元の `pending` から最大優先度を毎回選ぶ処理を置き換えました。同優先度は入力順のままです。\n  - 各部屋の予約を `(start, end)` 順に保持し、二分探索で空き判定を行います。部屋番号の昇順で最初の空き部屋を選ぶ規則も維持しています。\n  - 長さゼロの予約を含む `overlaps` の式そのものを判定に使用し、重複 ID・不正な時間帯の検証順序とエラーも元の実装に合わせています。\n\n- **`Allocation.cancel(request_id)` の追加**\n  - 割り当て済み予約の取消し、空いた部屋への待ちリスト再充填、新規割り当て ID の返却に対応しました。\n  - 待ちリストの予約のみを取消した場合は、待ちリストから削除して `[]` を返します。存在しない ID は `KeyError` です。\n  - 再充填は待ちリストの先頭からの順序を保ち、入れられない予約は残します。\n\n- **テスト**\n  - 元の実装を再現した参照実装とのランダム差分テスト、cancel の連続操作、境界条件、60,000 件・40 室の性能テストを追加しました。\n  - `python -m pytest"
+  }
+ }
+}

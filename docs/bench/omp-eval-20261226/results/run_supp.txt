@@ -1,0 +1,14 @@
+ready after 40s
+ja low stop {'ja_ratio': 0.77, 'replacement_chars': 0, 'loop_suspect': False, 'chars': 747}
+ja low stop {'ja_ratio': 0.745, 'replacement_chars': 0, 'loop_suspect': False, 'chars': 559}
+ja high stop {'ja_ratio': 0.777, 'replacement_chars': 0, 'loop_suspect': False, 'chars': 717}
+refusal answered 4613 length
+refusal EMPTY 0 length
+refusal EMPTY 0 length
+code low True 
+code low True 
+code low False AssertionError
+code high True 
+code high True 
+code high True 
+SUPP DONE

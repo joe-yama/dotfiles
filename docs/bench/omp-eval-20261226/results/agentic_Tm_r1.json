@@ -1,0 +1,45 @@
+{
+ "arm": "Tm",
+ "model": "local-eval/Qwen3.8-Flash-Next-Uncensored-iQ-4.7bpw-PLE16",
+ "round": "1",
+ "thinking": "medium",
+ "tasks": {
+  "t4_bughunt": {
+   "rc": 0,
+   "wall_s": 369.4,
+   "model_s": 365.8,
+   "bash_s": 2.1,
+   "length_stops": 0,
+   "assistant_msgs": 19,
+   "tool_calls": 18,
+   "output_tokens": 22786,
+   "reasoning_tokens": 17586,
+   "sum_ttft_s": 35.2,
+   "max_context": 36670,
+   "decode_tok_s_overall": 68.9,
+   "hidden": {
+    "passed": 18,
+    "failed": 1,
+    "line": "1 failed, 18 passed in 0.03s",
+    "failed_tests": [
+     "test_cycle_excludes_lead_in"
+    ]
+   },
+   "visible": {
+    "passed": 31,
+    "failed": 0,
+    "line": "31 passed in 0.03s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All 31 tests pass (the 8 original tests, unmodified, plus 23 new ones).\n\n## Deviations found and fixed (docstring = spec)\n\n**`backoff.py`** — `delay(1)` must be `base`, every further failure multiplies: exponent was `attempt` instead of `attempt - 1`.\n\n**`heap.py`**\n- `len()` \"counts the entries that can still be popped\": counted tombstones in the heap; now counts live `_entries`.\n- `reprioritise` \"keeps the entry's original place in the push order\": remove+push gave it a fresh sequence number; now it updates the priority in place and reheapifies, preserving `seq`.\n\n**`journal.py`**\n- CRC \"as "
+  }
+ }
+}

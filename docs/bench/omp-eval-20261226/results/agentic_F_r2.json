@@ -1,0 +1,218 @@
+{
+ "arm": "F",
+ "model": "AinsleyMarkov/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-iQ-MLX-4.7bpw",
+ "round": "2",
+ "thinking": "xhigh",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 64.8,
+   "model_s": 63.5,
+   "bash_s": 1.0,
+   "length_stops": 0,
+   "assistant_msgs": 7,
+   "tool_calls": 11,
+   "output_tokens": 2965,
+   "reasoning_tokens": 1729,
+   "sum_ttft_s": 23.4,
+   "max_context": 14077,
+   "decode_tok_s_overall": 73.8,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All fixed. `python -m pytest -q` → **5 passed**, and an end-to-end CLI run (`python -m inventory report tests/sample.csv --top 2`) produces correct output (total revenue 44.75 = 21.00 + 20.00 + 3.75).\n\nFive bugs across two modules:\n\n**`inventory/parser.py`**\n1. **`split_line` dropped the last field** — the trailing `cur` was never appended after the loop, so `date` (and any final column) vanished → `KeyError: 'date'` in `parse`.\n2. **`split_line` mishandled doubled quotes** — contrary to the docstring (`\"\"` encodes a literal quote), each `\"` just toggled the quoted flag, so `\"The \"\"Best\"\" Gizm"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 80.6,
+   "model_s": 79.6,
+   "bash_s": 0.8,
+   "length_stops": 0,
+   "assistant_msgs": 11,
+   "tool_calls": 15,
+   "output_tokens": 5587,
+   "reasoning_tokens": 2738,
+   "sum_ttft_s": 10.4,
+   "max_context": 17456,
+   "decode_tok_s_overall": 80.7,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 14,
+    "failed": 0,
+    "line": "14 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Done. Changes:\n\n**`inventory/report.py`** — added `render_json(orders, n)`: a single JSON object `{\"orders\": count, \"revenue\": float, \"top\": [{\"sku\", \"revenue\"}, ...]}` built from the existing `top_skus` (so `--top` and tie-order are shared with text). Revenue is coerced with `float()` so an empty filter still emits a float, not `0`.\n\n**`inventory/__main__.py`** — added `--format {text,json}` (default `text`) and `--since YYYY-MM-DD` with a `_date` argparse type that rejects bad values with a clear message (exit 2). Filtering (`o.date >= since`, inclusive) happens after parsing, before renderi"
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 42.5,
+   "model_s": 41.3,
+   "bash_s": 0.9,
+   "length_stops": 0,
+   "assistant_msgs": 11,
+   "tool_calls": 13,
+   "output_tokens": 2843,
+   "reasoning_tokens": 1026,
+   "sum_ttft_s": 10.2,
+   "max_context": 15625,
+   "decode_tok_s_overall": 91.5,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 19 ++++++++++++++++++-\n 1 file changed, 18 insertions(+), 1 deletion(-)",
+   "final_ja_ratio": 0.31,
+   "final_text_head": "完了しました。`python -m pytest -q` → **8 passed**。\n\n## 変更内容\n\n**`inventory/report.py`**\n- `monthly_revenue(orders)` を追加:各注文の `date` を `strftime(\"%Y-%m\")` で月別にグループ化して `total` を合計し、月キーの昇順で辞書として返します。注文が無ければ空 dict になります。\n- `render_text` の末尾に `monthly:` セクションを追加。`monthly_revenue` の結果を `  YYYY-MM 金額`(インデント 2 スペース、小数点以下 2 桁)の形式で 1 行ずつ出力します。既存の `orders:` / `revenue:` / `top:` 行はそのままです。\n\n**`tests/test_report.py`**\n- `test_monthly_revenue`:サンプル CSV で月別合計(`2026-01: 7.0, 2026-02: 34.0, 2026-03: 3.75`)とキーの昇順順序を検証。\n- `test_monthly_revenue_empty`:注文リストが空のとき空 dict になることを検証。\n- `test_render_text_monthly_section`:既存の先頭"
+  },
+  "t4_bughunt": {
+   "rc": 0,
+   "wall_s": 367.4,
+   "model_s": 365.9,
+   "bash_s": 1.3,
+   "length_stops": 0,
+   "assistant_msgs": 12,
+   "tool_calls": 17,
+   "output_tokens": 25491,
+   "reasoning_tokens": 17930,
+   "sum_ttft_s": 16.5,
+   "max_context": 40054,
+   "decode_tok_s_overall": 73.0,
+   "hidden": {
+    "passed": 19,
+    "failed": 0,
+    "line": "19 passed in 0.02s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 37,
+    "failed": 0,
+    "line": "37 passed in 0.03s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All 37 tests pass (8 original + 29 new). Summary of the docstring deviations found and fixed, per module:\n\n**backoff.py** — Spec: \"the first failure waits `base`\". Code computed `base * factor**attempt`, so the first failure waited `base*factor`. → `base * factor ** (attempt - 1)`.\n\n**heap.py** — Two deviations:\n- `len()` \"counts the entries that can still be popped\" but counted tombstones left by `remove`/`reprioritise`. → counts live entries (`_entries`).\n- `reprioritise` must \"keep the entry's original place in the push order\" but re-pushed with a fresh sequence number, moving the entry to "
+  },
+  "t5_cronx": {
+   "rc": 0,
+   "wall_s": 1083.1,
+   "model_s": 1081.2,
+   "bash_s": 1.5,
+   "length_stops": 1,
+   "assistant_msgs": 17,
+   "tool_calls": 17,
+   "output_tokens": 74343,
+   "reasoning_tokens": 62267,
+   "sum_ttft_s": 17.2,
+   "max_context": 56476,
+   "decode_tok_s_overall": 69.9,
+   "hidden": {
+    "passed": 53,
+    "failed": 0,
+    "line": "53 passed in 0.04s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 80,
+    "failed": 0,
+    "line": "80 passed in 0.06s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Done. `python -m pytest -q` → **80 passed** (the 4 existing tests untouched, plus 76 I added in `tests/test_next_run_spec.py`).\n\n**Implementation** (`cronx/__init__.py`, stdlib only):\n\n- **Parser** — five fields; each is a comma list of items supporting `*`, `a`, `a-b` (wrap-around except in day-of-month, which errors), `*/n`, `a-b/n` (step follows the wrapped range order, so `22-4/2` → 22,0,2,4), and `a/n` = `a-max/n` (max 6 for day-of-week per spec). Step must be digits and ≥1 (names as steps rejected). Case-insensitive `JAN-DEC`/`SUN-SAT` anywhere a number is allowed except as a step; `7` a"
+  },
+  "t6_ja_resv": {
+   "rc": 0,
+   "wall_s": 386.7,
+   "model_s": 381.9,
+   "bash_s": 4.6,
+   "length_stops": 0,
+   "assistant_msgs": 13,
+   "tool_calls": 12,
+   "output_tokens": 25904,
+   "reasoning_tokens": 18805,
+   "sum_ttft_s": 10.9,
+   "max_context": 36762,
+   "decode_tok_s_overall": 69.8,
+   "hidden": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 1.73s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 14,
+    "failed": 0,
+    "line": "14 passed in 0.85s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.47,
+   "final_text_head": "全 14 テスト(既存 3 + 新規 11)が 0.85 秒で全て通りました。\n\n## 変更内容\n\n### 1. `allocate` の高速化 (`resv/allocator.py`)\n\n旧実装の遅い原因は、毎回リニアスキャンで最高優先度の予約を選ぶループ (`pending` の検索 + `remove`、O(n²)) と、各部屋の予約を全部突き合わせる空き判定でした。\n\n- **処理順**: 安定ソート `sorted(requests, key=lambda r: -r.priority)` に置換。「priority 大きい順・同順位は出現順」をそのまま維持しつつ O(n log n)。\n- **空き判定**: 各部屋の予約を `(start, end)` のソート済みリストとして管理。同じ部屋の予約は互いに重ならない不変条件から `end` も単調になるため、「`start < e` かつ `end > s`」の重なりは二分探索で特定した 1 件の判定だけで決定できます。挿入は `insort`。結果は `overlaps` の厳密な意味(端点接触は重なりでない、長さ 0 区間の扱いなど)と完全に一致します。\n- **バリデーション**: 従来と同じ順序・条件で (重複 id → `end < start` の順に) `ValueError`。\n\n6 万件・40 室で"
+  }
+ }
+}

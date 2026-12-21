@@ -1,0 +1,7 @@
+# sample orders
+order_id,sku,name,qty,unit_price,date
+1,A-1,Widget,2,3.50,2026-01-15
+2,B-7,"Gadget, deluxe",1,20.00,2026-02-03
+3,A-1,Widget,4,3.50,2026-02-20
+
+4,C-3,"The ""Best"" Gizmo",3,1.25,2026-03-01

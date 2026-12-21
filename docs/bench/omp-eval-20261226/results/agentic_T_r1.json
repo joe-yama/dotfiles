@@ -1,0 +1,218 @@
+{
+ "arm": "T",
+ "model": "local-eval/Qwen3.8-Flash-Next-Uncensored-iQ-4.7bpw-PLE16",
+ "round": "1",
+ "thinking": "xhigh",
+ "tasks": {
+  "t1_bugfix": {
+   "rc": 0,
+   "wall_s": 112.8,
+   "model_s": 111.5,
+   "bash_s": 1.0,
+   "length_stops": 0,
+   "assistant_msgs": 12,
+   "tool_calls": 12,
+   "output_tokens": 5468,
+   "reasoning_tokens": 3565,
+   "sum_ttft_s": 31.2,
+   "max_context": 17443,
+   "decode_tok_s_overall": 68.1,
+   "hidden": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All 5 tests pass and the uncovered paths (doubled-quote name, chronological dates, `render_text`, CLI) are correct.\n\n## Bugs fixed\n\n**`inventory/parser.py`**\n1. `split_line` never emitted the last field — `return fields` dropped the trailing `cur`, so the `date` column was missing → `KeyError: 'date'`. Added `fields.append(cur)` before returning.\n2. `split_line` treated every `\"` as a quote toggle, so a doubled `\"\"` inside a quoted field opened/closed quoting and the literal quotes were stripped (`The \"\"Best\"\" Gizmo` → `The Best Gizmo`). Now a `\"` encountered while quoting, when followed by an"
+  },
+  "t2_feature": {
+   "rc": 0,
+   "wall_s": 102.1,
+   "model_s": 100.3,
+   "bash_s": 1.6,
+   "length_stops": 0,
+   "assistant_msgs": 10,
+   "tool_calls": 15,
+   "output_tokens": 6957,
+   "reasoning_tokens": 3024,
+   "sum_ttft_s": 10.7,
+   "max_context": 19120,
+   "decode_tok_s_overall": 77.6,
+   "hidden": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 18,
+    "failed": 0,
+    "line": "18 passed in 0.02s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Done.\n\n**Changes**\n\n`inventory/report.py`\n- `filter_since(orders, since)` — `None` = no filtering, otherwise keeps `o.date >= since` (inclusive).\n- `summarise(orders, n)` — single source of truth for `{orders, revenue, top}`, with `revenue` forced to `float` (so an empty result prints `0.0`, not `0`).\n- `render_text` now renders from `summarise` (identical bytes), and `render_json` emits one `json.dumps(...)` object plus a newline.\n\n`inventory/__main__.py`\n- `--format {text,json}` (default `text`) and `--since YYYY-MM-DD`, parsed by `_date_arg` which raises `argparse.ArgumentTypeError` for any"
+  },
+  "t3_ja": {
+   "rc": 0,
+   "wall_s": 49.0,
+   "model_s": 48.2,
+   "bash_s": 0.6,
+   "length_stops": 0,
+   "assistant_msgs": 7,
+   "tool_calls": 11,
+   "output_tokens": 3653,
+   "reasoning_tokens": 1501,
+   "sum_ttft_s": 7.9,
+   "max_context": 15244,
+   "decode_tok_s_overall": 90.7,
+   "hidden": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 0.01s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 5,
+    "failed": 0,
+    "line": "5 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "tests/test_report.py | 37 ++++++++++++++++++++++++++++++++++++-\n 1 file changed, 36 insertions(+), 1 deletion(-)",
+   "final_ja_ratio": 0.29,
+   "final_text_head": "完了です。変更内容:\n\n- **`inventory/report.py`**\n  - `monthly_revenue(orders)` を追加: 各注文の `date` から `\"YYYY-MM\"` キーで `qty × unit_price` の売上を月別に累計し、月名の昇順にソートした dict を返します (注文が無ければ `{}`、`defaultdict` + `sorted` で実装)。\n  - `render_text()` の末尾に `monthly:` セクションを追加: `monthly_revenue()` の各月を `  YYYY-MM 金額` (インデント 2 スペース、金額は小数点以下 2 桁) の 1 行ずつで出力します。既存の `orders:` / `revenue:` / `top:` 行は変更なし。\n- **`tests/test_report.py`** — テスト 4 件追加:\n  - `sample.csv` での月別集計値の正誤 (`2026-01: 7.0` / `2026-02: 34.0` / `2026-03: 3.75`)\n  - 注文なしで空 dict になること\n  - 時系列外順の CSV でキーが昇順に並ぶこと\n  - `render_text` の出力全体が従来行 + `monthly:` セクションの期待形式と"
+  },
+  "t4_bughunt": {
+   "rc": 0,
+   "wall_s": 495.1,
+   "model_s": 491.9,
+   "bash_s": 2.8,
+   "length_stops": 0,
+   "assistant_msgs": 22,
+   "tool_calls": 28,
+   "output_tokens": 31903,
+   "reasoning_tokens": 25608,
+   "sum_ttft_s": 21.0,
+   "max_context": 46798,
+   "decode_tok_s_overall": 67.7,
+   "hidden": {
+    "passed": 19,
+    "failed": 0,
+    "line": "19 passed in 0.02s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 28,
+    "failed": 0,
+    "line": "28 passed in 0.02s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 8,
+    "failed": 0,
+    "line": "8 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "Done. All 28 tests pass (`python -m pytest -q`: 8 original + 20 new). I also ran the new tests against the pristine code (`git archive` into a temp dir): 14 of them fail there, confirming each fix is covered by a regression test; the other 6 guard behavior the spec always had.\n\nDeviations found by comparing each module to its docstring, and what I changed:\n\n**heap.py** — `len()` counted tombstone entries left in the heap; now counts live entries. `reprioritise()` re-pushed with a fresh sequence number, losing the entry's original push-order position (visible with equal priorities); it now reus"
+  },
+  "t5_cronx": {
+   "rc": 0,
+   "wall_s": 951.1,
+   "model_s": 948.6,
+   "bash_s": 2.2,
+   "length_stops": 0,
+   "assistant_msgs": 16,
+   "tool_calls": 18,
+   "output_tokens": 57633,
+   "reasoning_tokens": 42934,
+   "sum_ttft_s": 17.5,
+   "max_context": 71976,
+   "decode_tok_s_overall": 61.9,
+   "hidden": {
+    "passed": 53,
+    "failed": 0,
+    "line": "53 passed in 0.05s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 90,
+    "failed": 0,
+    "line": "90 passed in 0.07s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 4,
+    "failed": 0,
+    "line": "4 passed in 0.01s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.0,
+   "final_text_head": "All checks are green. Done.\n\n## Implementation — `cronx/__init__.py`\n\n`next_run(expr, after)` is implemented with stdlib only (`re`, `calendar.monthrange`, `datetime`), following the spec rule by rule:\n\n- **Fields/items** — per-field value ranges; `*`, `a`, `a-b` (wraps cyclically; wrapping is a `ValueError` in day-of-month), `*/n`, `a-b/n` (step follows the range order wrapped or not — `22-4/2` → 22,0,2,4), `a/n` = `a-max/n` with max 6 for dow; step must be a plain number ≥ 1 (names can't be steps, and `n` larger than the range leaves only the first value). Month/day names case-insensitive ev"
+  },
+  "t6_ja_resv": {
+   "rc": 0,
+   "wall_s": 755.2,
+   "model_s": 748.4,
+   "bash_s": 6.6,
+   "length_stops": 0,
+   "assistant_msgs": 28,
+   "tool_calls": 29,
+   "output_tokens": 44387,
+   "reasoning_tokens": 31697,
+   "sum_ttft_s": 31.1,
+   "max_context": 58446,
+   "decode_tok_s_overall": 61.9,
+   "hidden": {
+    "passed": 9,
+    "failed": 0,
+    "line": "9 passed in 0.91s",
+    "failed_tests": []
+   },
+   "visible": {
+    "passed": 13,
+    "failed": 0,
+    "line": "13 passed in 0.96s",
+    "failed_tests": []
+   },
+   "original_tests": {
+    "passed": 3,
+    "failed": 0,
+    "line": "3 passed in 0.00s",
+    "failed_tests": []
+   },
+   "tests_diffstat": "",
+   "final_ja_ratio": 0.45,
+   "final_text_head": "完了です。`python -m pytest -q` → **13 passed**（既存3＋新規10、既存テストは無変更）。\n\n## 変更内容\n\n**1. `allocate` の高速化（`resv/allocator.py`）** — 結果は元の実装と完全に同一\n- 選抜ループ（毎回 O(n) 走査、合計 O(n²)）を `sorted(..., key=attrgetter(\"priority\"), reverse=True)` に置換。Python のソートは安定なので「priority 降順・同順位は出現順」はそのまま再現されます。\n- 各部屋の重複チェックを、走査不要の二分探索構造に変更：部屋ごとに「正の長さの区間を start 昇順で並べた 2 列（互いに重ならないので end も昇順）」と「空区間 `[x,x)` の点列」を保持し、`[s,e)` に触れ得る区間は高々 2 本に絞って判定します。これで部屋当たり O(log n)。部屋は番号順に試し続けるので「最も小さい番号の部屋」規則は不変です。\n- 実測（6 万件・40 室、乱数）: **0.32 秒**（10 秒要件）、100 回 cancel 込みの待機 3.6 万規模でも余裕。\n\n**2. `Allocation.cancel(request_id) -> list[str]` の新設**\n- 割り当て済み"
+  }
+ }
+}
