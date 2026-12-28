@@ -95,33 +95,13 @@
       "Bash(sudo:*)",
       "Bash(ln:*)"
     ],
-    "ask": [
-      "Bash(git push:*)",
-      "Bash(jj git push:*)",
-      "Bash(gh pr create:*)",
-      "Bash(gh pr merge:*)",
-      "Bash(gh pr close:*)",
-      "Bash(gh pr comment:*)",
-      "Bash(gh pr review:*)",
-      "Bash(gh pr edit:*)",
-      "Bash(gh issue create:*)",
-      "Bash(gh issue comment:*)",
-      "Bash(gh issue edit:*)",
-      "Bash(gh release create:*)",
-      "Bash(gh repo create:*)",
-      "Bash(gh workflow run:*)",
-      "Bash(rm:*)",
-      "Bash(git clean:*)",
-      "Bash(curl:*)",
-      "Bash(wget:*)"
-    ],
     "defaultMode": "auto"
   },
   "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "^(Bash|mcp__.+__slack_(send|schedule)_message)$",
         "hooks": [
           {
             "type": "command",
@@ -139,16 +119,6 @@
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
             "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "aws agent-toolkit update-skill --hook --agent claude-code --no-cli-auto-prompt || true",
-            "timeout": 60
           }
         ]
       }
